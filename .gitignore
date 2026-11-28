@@ -1,0 +1,42 @@
+# Sistema Operativo y Editores
+.DS_Store
+Thumbs.db
+.vs/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+*.swp
+
+# .NET 10
+bin/
+obj/
+out/
+*.user
+*.suo
+*.cache
+appsettings.Development.json
+*.pfx
+
+# Angular 19+ / Node
+node_modules/
+dist/
+.angular/
+npm-debug.log*
+yarn-error.log*
+.env
+.env.local
+
+# Flutter 3.24+ / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+*.iml
+android/.gradle/
+android/local.properties
+ios/Pods/
+ios/.symlinks/
