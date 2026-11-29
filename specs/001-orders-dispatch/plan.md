@@ -1,6 +1,6 @@
 # Plan: Gestión de Pedidos y Asignación de Rutas
 
-Status: draft
+Status: approved
 
 ## 1. Alcance técnico
 

@@ -1,6 +1,6 @@
 # Tasks: Gestión de Pedidos y Asignación de Rutas
 
-Status: draft
+Status: approved
 
 ## Convenciones
 
@@ -13,7 +13,7 @@ Status: draft
 
 ## Fase 0: Proyectos y referencias
 
-- [ ] [BACK] Crear `back/LogiTrack.sln`.
+- [x] [BACK] Crear `back/LogiTrack.sln`.
 - [ ] [BACK] Crear `LogiTrack.Common` sin dependencias.
 - [ ] [BACK] Crear `LogiTrack.Data` y agregar referencia a `LogiTrack.Common`.
 - [ ] [BACK] Crear `LogiTrack.Services` y agregar referencias a `LogiTrack.Data` y `LogiTrack.Common`.
