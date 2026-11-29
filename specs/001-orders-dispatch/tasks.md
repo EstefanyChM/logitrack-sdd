@@ -1,0 +1,222 @@
+# Tasks: Gestión de Pedidos y Asignación de Rutas
+
+Status: draft
+
+## Convenciones
+
+- Las tareas se ejecutan en el orden indicado.
+- `[DB]` modifica persistencia PostgreSQL/EF Core.
+- `[BACK]` modifica el backend .NET 10.
+- `[FRONT]` modifica Angular 19+.
+- `[MOBILE]` modifica Flutter 3.24+.
+- Una regla de negocio aparece seguida inmediatamente de su prueba correspondiente.
+
+## Fase 0: Proyectos y referencias
+
+- [ ] [BACK] Crear `back/LogiTrack.sln`.
+- [ ] [BACK] Crear `LogiTrack.Common` sin dependencias.
+- [ ] [BACK] Crear `LogiTrack.Data` y agregar referencia a `LogiTrack.Common`.
+- [ ] [BACK] Crear `LogiTrack.Services` y agregar referencias a `LogiTrack.Data` y `LogiTrack.Common`.
+- [ ] [BACK] Crear `LogiTrack.Api` y agregar referencias a `LogiTrack.Services` y `LogiTrack.Common`.
+- [ ] [BACK] Crear `LogiTrack.Data.Tests` y agregar referencia a `LogiTrack.Data`.
+- [ ] [BACK] Crear `LogiTrack.Services.Tests` y agregar referencias a `LogiTrack.Services` y `LogiTrack.Common`.
+- [ ] [BACK] Crear `LogiTrack.Api.Tests` y agregar referencias a `LogiTrack.Api` y `LogiTrack.Data`.
+- [ ] [BACK] Configurar logging estructurado sin tokens, contraseñas ni datos personales.
+- [ ] [BACK] Crear prueba inmediata de que los logs estructurados no contienen tokens ni credenciales.
+- [ ] [BACK] Agregar `ICurrentUser` en `LogiTrack.Services` con `role` y `driverId` opcional.
+- [ ] [BACK] Implementar `ICurrentUser` en `LogiTrack.Api` leyendo los claims del `ClaimsPrincipal`.
+- [ ] [BACK] Crear pruebas inmediatas de `ICurrentUser` para `Operator`, `Driver` y claims faltantes.
+- [ ] [BACK] Crear prueba de arquitectura a nivel de tipos para `Api → Services → Data → Common`.
+- [ ] [BACK] Crear prueba de arquitectura que rechace referencias de controladores a tipos de `LogiTrack.Data`.
+- [ ] [BACK] Crear prueba de arquitectura que rechace entidades de `LogiTrack.Data` en API públicas de `LogiTrack.Services`.
+- [ ] [FRONT] Crear el proyecto Angular 19+ con TypeScript strict y Standalone Components.
+- [ ] [FRONT] Configurar ESLint con `no-console`, `strict` y `noImplicitAny`.
+- [ ] [FRONT] Crear `environment.development.ts` versionado con `devToken: ''` y leerlo desde `AuthStore` solo en desarrollo.
+- [ ] [FRONT] Crear `environment.local.ts` ignorado por Git para el JWT real y combinarlo como override de desarrollo; nunca versionar el token.
+- [ ] [FRONT] Configurar `fileReplacements` de Angular para reemplazar el environment de desarrollo por uno de producción con `devToken` vacío.
+- [ ] [MOBILE] Crear el proyecto Flutter 3.24+ con Riverpod y estructura Feature-First.
+- [ ] [MOBILE] Configurar `flutter_lints` con `strict-casts`.
+
+## Fase 1: Persistencia base
+
+- [ ] [DB] Definir `Driver` como entidad rica con `id`, `fullName` y `isActive`.
+- [ ] [DB] Definir `Order` como entidad rica con los campos del modelo de datos.
+- [ ] [DB] Definir `OrderStatus` con `Pending`, `Assigned`, `InTransit` y `Delivered`.
+- [ ] [DB] Configurar GUID v7 mediante `Guid.CreateVersion7()` en las fábricas.
+- [ ] [DB] Configurar `xmin` como row version en una propiedad `uint` de `Order`.
+- [ ] [DB] Crear configuraciones Fluent API de `Order` y `Driver` sin atributos EF en las entidades.
+- [ ] [DB] Crear `LogiTrackDbContext` interno con conjuntos de `Orders` y `Drivers`.
+- [ ] [DB] Agregar `InternalsVisibleTo("LogiTrack.Api.Tests")` a `LogiTrack.Data` para el fixture de Testcontainers y la prueba con dos `DbContext`.
+- [ ] [BACK] Crear `public partial class Program` en `LogiTrack.Api` para que `WebApplicationFactory` pueda iniciar la aplicación.
+- [ ] [BACK] Configurar `WebApplicationFactory` con entorno `Testing`.
+- [ ] [DB] Configurar índices de filtrado en `Order.Status` y `Order.DriverId`.
+- [ ] [DB] Crear `IOrderRepository` e `IUnitOfWork` en `Data`.
+- [ ] [DB] Crear `IDriverRepository` en `Data` con operaciones por identificador y listado activo.
+- [ ] [DB] Configurar PostgreSQL con cadena obtenida de configuración o secretos.
+- [ ] [DB] Crear la migración explícita inicial con tablas, restricciones e índices.
+- [ ] [DB] Crear la clase independiente `DevelopmentDriverSeeder` con GUID activo `fa85f645-7174-4562-b3fc-2c963f66afa6` y GUID inactivo `b22c6d89-4d17-48be-a438-5f3c6a1e07a1`, ambos documentados para claims de prueba.
+- [ ] [DB] Hacer `DevelopmentDriverSeeder` idempotente mediante búsqueda/upsert por GUID fijo, sin modificar datos fuera de su semilla.
+- [ ] [DB] Definir la aplicación de migraciones: `dotnet ef database update --project src/LogiTrack.Data/LogiTrack.Data.csproj --startup-project src/LogiTrack.Api/LogiTrack.Api.csproj` manual en Development y aplicación explícita de migraciones en el fixture PostgreSQL de `LogiTrack.Api.Tests`.
+- [ ] [BACK] Ejecutar `DevelopmentDriverSeeder` únicamente en `Development` desde el arranque de la API, sin migración de datos ni seeding en el `DbContext`.
+- [ ] [BACK] Configurar `LogiTrack.Api` para usar `LogiTrack.Data` mediante `AddDataLayer(...)` únicamente en `Program.cs`, después de crear el `DbContext`.
+- [ ] [DB][BACK] Crear pruebas inmediatas con entorno `Testing` de que el seeder carga el conductor inactivo y no se ejecuta fuera de `Development`.
+
+## Fase 2: Contratos comunes y RN-01/RN-06
+
+- [ ] [BACK] Crear `Result`, `Result<T>`, `Error` y `ErrorType` en `LogiTrack.Common`.
+- [ ] [BACK] Crear `ValidationError` en `LogiTrack.Common` con el diccionario campo-mensajes para validaciones.
+- [ ] [BACK] Crear en `LogiTrack.Api` la extensión única `ToActionResult` que traduce `Result`/`Error` a HTTP (Validation→400, NotFound→404, Conflict→409, Forbidden→403; éxito→200/201) con `ProblemDetails` y el campo `code`.
+- [ ] [BACK] Configurar `ToActionResult` para volcar `ValidationError` en la extensión `errors` de `ProblemDetails`.
+- [ ] [BACK] Crear pruebas de `ValidationError` y de `ToActionResult` que verifican el código y el diccionario `errors`.
+- [ ] [BACK] Implementar RN-01 en `Order.Create`: estado `Pending`, `driverId` nulo y `createdAt` UTC.
+- [ ] [BACK] Crear en `LogiTrack.Data.Tests` pruebas válida y rechazada de RN-01.
+- [ ] [BACK] Implementar RN-06 en `Order.Create(...)`: nombre obligatorio, dirección obligatoria, monto positivo con máximo dos decimales y límite `9999999.99`.
+- [ ] [BACK] Crear en `LogiTrack.Data.Tests` pruebas de entidad para cada rechazo de RN-06.
+- [ ] [BACK] Configurar los DTOs para validar únicamente forma: bindings, presentes, tipos y GUID válidos.
+- [ ] [BACK] Unificar las respuestas de validación como `ProblemDetails` con código `validation.failed` y `errors` por campo.
+- [ ] [BACK] Crear pruebas inmediatas de validación de forma y del formato único `ProblemDetails`.
+- [ ] [BACK] Crear DTOs bajo `Services/Orders/Dtos` e interfaces bajo `Services/Orders/Interfaces`.
+- [ ] [BACK] Implementar `OrderService.Create` cargando el caso de creación, llamando a `Order.Create`, confirmando una vez y mapeando el DTO.
+- [ ] [BACK] Crear pruebas de `OrderService.Create` para carga/mapeo, resultado válido y una sola llamada a `SaveChangesAsync`.
+
+## Fase 3: Asignación y RN-02
+
+- [ ] [BACK] Implementar y probar conjuntamente `Order.AssignDriver(Driver)`: acepta `Pending`/`Assigned`, valida `Driver.IsActive`, rechaza estados no asignables y cubre estos casos en `LogiTrack.Data.Tests`.
+- [ ] [BACK] Implementar RN-02: rechazar pedido inexistente con `404 order.not_found`.
+- [ ] [BACK] Crear prueba inmediata de servicio para pedido inexistente.
+- [ ] [BACK] Implementar RN-02: rechazar conductor inexistente con `404 driver.not_found`.
+- [ ] [BACK] Crear prueba inmediata de servicio para conductor inexistente.
+- [ ] [BACK] Configurar el servicio para traducir únicamente la ausencia de conductor a `404`; la entidad devuelve `409` por conductor inactivo o estado no asignable.
+- [ ] [BACK] Implementar `IOrderRepository` sin tipos EF ni `IQueryable` fuera de `Data`.
+- [ ] [BACK] Implementar `OrderService.Assign` cargando pedido y conductor, aplicando la regla y confirmando una vez.
+- [ ] [BACK] Crear pruebas de servicio de carga, asignación, mapeo y una sola llamada a `SaveChangesAsync`.
+- [ ] [BACK] Crear `IDriverService` y DTOs de conductor bajo `Services/Drivers/` e implementar `DriversService`.
+- [ ] [BACK] Crear pruebas inmediatas de `DriversService` para listado completo y listado activo.
+
+## Fase 4: Transiciones y RN-03/RN-05
+
+- [ ] [BACK] Implementar en `Order.StartDelivery` la transición `Assigned → InTransit`.
+- [ ] [BACK] Crear pruebas válidas e inválidas de `StartDelivery`, incluida repetición de estado.
+- [ ] [BACK] Implementar en `Order.MarkAsDelivered` la transición `InTransit → Delivered`.
+- [ ] [BACK] Crear pruebas válidas e inválidas de `MarkAsDelivered`, incluidos saltos desde `Assigned`.
+- [ ] [BACK] Implementar `newStatus=InTransit` como llamada a `StartDelivery` y `newStatus=Delivered` como llamada a `MarkAsDelivered`.
+- [ ] [BACK] Implementar `newStatus=Pending` o `Assigned` como `409 order.invalid_transition`; no se llama a métodos de transición.
+- [ ] [BACK] Crear pruebas inmediatas del mapeo de `newStatus` para `InTransit`, `Delivered`, `Pending` y `Assigned`.
+- [ ] [BACK] Validar `status` del query string como texto mediante `Enum.TryParse` y `Enum.IsDefined`, rechazando números y nombres desconocidos con `400 validation.failed`.
+- [ ] [BACK] Crear pruebas para `?status=7` y `?status=foo` que verifican `400 validation.failed`.
+- [ ] [BACK] Validar `newStatus` con `JsonStringEnumConverter(allowIntegerValues: false)` y rechazar entero o nombre desconocido con `400 validation.failed`.
+- [ ] [BACK] Crear pruebas del cuerpo `newStatus` con el entero JSON `7` y la cadena `"foo"` que verifican `400 validation.failed`.
+- [ ] [BACK] Implementar RN-03: solo los saltos entre valores válidos de enum que incumplen la transición devuelven `409 order.invalid_transition`; estados desconocidos ya producen `400`.
+- [ ] [BACK] Crear pruebas inmediatas de cada salto inválido entre estados válidos; verificar por separado que estados desconocidos producen `400`.
+- [ ] [BACK] Implementar RN-05 con row version `xmin` en `Order`.
+- [ ] [BACK] Traducir `DbUpdateConcurrencyException` a `409 order.concurrency_conflict` dentro de `IUnitOfWork`.
+- [ ] [BACK] Implementar `OrderService.ChangeStatus` cargando el pedido y el usuario actual, aplicando el método de estado correspondiente y confirmando una vez.
+- [ ] [BACK] Crear pruebas de `OrderService.ChangeStatus` para transición válida, salto inválido, pedido ajeno y una sola confirmación.
+
+## Fase 5: Recursos, autorización y RN-07
+
+- [ ] [BACK] Implementar el listado con filtro opcional por `status` y `driverId`, ordenado por `createdAt` descendente.
+- [ ] [BACK] Crear pruebas de listado sin paginación y con el orden requerido.
+- [ ] [BACK] Implementar `OrderService.List` aplicando filtros, usando `ICurrentUser` para `Driver` y delegando el filtrado al repositorio.
+- [ ] [BACK] Crear pruebas de `OrderService.List` para filtros, uso del claim de conductor y mapeo de resultados.
+- [ ] [BACK] Implementar RN-07: `Driver` usa el `driverId` del claim si no recibe filtro explícito.
+- [ ] [BACK] Implementar RN-07 mediante `ICurrentUser`; los servicios no deben leer directamente `ClaimsPrincipal` ni HTTP context.
+- [ ] [BACK] Crear prueba inmediata de servicio que verifica `ICurrentUser` con rol `Driver` y `driverId`.
+- [ ] [BACK] Crear prueba inmediata de que el listado de `Driver` solo contiene pedidos propios.
+- [ ] [BACK] Implementar RN-07: filtro `driverId` ajeno devuelve `403 auth.forbidden`.
+- [ ] [BACK] Crear prueba inmediata de filtro ajeno de `Driver`.
+- [ ] [BACK] Implementar RN-07: `PATCH` sobre pedido ajeno devuelve `404 order.not_found`.
+- [ ] [BACK] Crear prueba inmediata de integración para `PATCH` ajeno.
+
+## Fase 6: API HTTP, errores y seguridad
+
+- [ ] [BACK] Crear `POST /api/v1/orders` con autorización `Operator` y respuesta `201` con `Location`.
+- [ ] [BACK] Crear prueba HTTP inmediata de creación válida con `Pending` y `driverId` nulo.
+- [ ] [BACK] Crear `GET /api/v1/orders` con filtros opcionales `status` y `driverId`.
+- [ ] [BACK] Crear pruebas HTTP inmediatas de filtros válidos, `400 validation.failed` y `403 auth.forbidden`.
+- [ ] [BACK] Definir `Testcontainers` como requisito con Docker disponible para ejecutar `LogiTrack.Api.Tests`.
+- [ ] [BACK] Crear en `LogiTrack.Api.Tests` una prueba con Testcontainers que verifica el orden `createdAt` descendente.
+- [ ] [BACK] Crear en `LogiTrack.Api.Tests` una prueba de concurrencia `xmin` con dos `DbContext` que modifica el mismo pedido y verifica `409 order.concurrency_conflict`.
+- [ ] [BACK] Crear `PUT /api/v1/orders/{id}/assign` con autorización `Operator`.
+- [ ] [BACK] Crear pruebas HTTP inmediatas de asignación y los errores de RN-02.
+- [ ] [BACK] Crear `PATCH /api/v1/orders/{id}/status` con autorización `Driver`.
+- [ ] [BACK] Crear pruebas HTTP inmediatas de avances válidos e inválidos.
+- [ ] [BACK] Crear `GET /api/v1/drivers?active={opcional}` con autorización `Operator`.
+- [ ] [BACK] Crear prueba HTTP inmediata del listado de conductores activos.
+- [ ] [BACK] Configurar CORS mediante una lista de orígenes permitidos desde configuración y prohibir `AllowAnyOrigin`.
+- [ ] [BACK] Crear pruebas inmediatas de CORS para un origen permitido y otro rechazado.
+- [ ] [BACK] Crear pruebas inmediatas del mapeo a `200`, `201`, `400`, `404` y `409`.
+- [ ] [BACK] Implementar middleware global RFC 9457 sin exponer stack traces.
+- [ ] [BACK] Crear prueba HTTP inmediata del middleware ante una excepción inesperada.
+- [ ] [BACK] Configurar JWT Bearer y autorización por políticas sin secretos en el repositorio.
+- [ ] [BACK] Crear un helper de pruebas que genere tokens JWT automáticamente con claims `role` y `driverId`.
+- [ ] [BACK] Documentar `dotnet user-jwts` como verificación manual de desarrollo y dejarlo fuera de las pruebas automáticas.
+- [ ] [BACK] Crear prueba inmediata de que `403` devuelve `ProblemDetails` con código `auth.forbidden`.
+- [ ] [BACK] Crear prueba inmediata de que `401` devuelve `ProblemDetails` con código `auth.unauthorized`.
+- [ ] [BACK] Crear prueba con token del helper de pruebas con claim `role=Operator` de que autoriza la policy de `Operator`.
+- [ ] [BACK] Crear prueba con token del helper de pruebas con `role=Driver` y `driverId=<GUID fijo>` de que autoriza la policy de `Driver`.
+- [ ] [BACK] Crear pruebas de integración de autenticación y autorización para los cinco endpoints.
+
+## Fase 7: Angular Feature Orders
+
+- [ ] [FRONT] Crear `AuthStore` con lectura de `devToken` solo en desarrollo y encapsulación del token.
+- [ ] [FRONT] Crear guards funcionales `auth.guard.ts` y `role.guard.ts`.
+- [ ] [FRONT] Crear interceptors funcionales `auth.interceptor.ts` y `error.interceptor.ts`.
+- [ ] [FRONT] Crear `api.config.ts`, `api-error.model.ts` y `NotificationService`.
+- [ ] [FRONT] Registrar `auth.interceptor` y `error.interceptor` funcionales en `app.config.ts` mediante `provideHttpClient(withInterceptors(...))`.
+- [ ] [FRONT] Aplicar `auth.guard` y `role.guard` funcionales a las rutas de `features/orders` y verificar el rol requerido.
+- [ ] [FRONT] Crear pruebas de guards que verifican redirección ante sesión ausente o rol insuficiente.
+- [ ] [FRONT] Crear `shared/data-access/base-crud.service.ts` tipado y sin cachés implícitas.
+- [ ] [FRONT] Crear `features/orders` con `pages`, `components`, `data-access`, `models` y rutas Standalone.
+- [ ] [FRONT] Crear los modelos TypeScript que reflejan los contratos JSON y usan `id: string`.
+- [ ] [FRONT] Implementar `OrdersService` con creación, listado, asignación y filtros.
+- [ ] [FRONT] Crear `DriversService` en `features/orders/data-access` para `GET /api/v1/drivers?active={opcional}`.
+- [ ] [FRONT] Crear prueba HTTP inmediata de `DriversService` con `HttpTestingController`.
+- [ ] [FRONT] Crear prueba HTTP inmediata del servicio con `HttpTestingController`.
+- [ ] [FRONT] Verificar en el build de producción Angular que la ruta o mecanismo de token de desarrollo no queda incluido.
+- [ ] [FRONT] Crear prueba inmediata del build de producción Angular sin superficie de desarrollo para tokens.
+- [ ] [FRONT] Crear pruebas inmediatas de interceptors y guards funcionales.
+- [ ] [FRONT] Crear `OrdersPage` como Smart Component con estados cargando, vacío y error.
+- [ ] [FRONT] Crear prueba Smart inmediata con servicios simulados.
+- [ ] [FRONT] Crear componentes Dumb de tabla, filtro, formulario y selector de conductor.
+- [ ] [FRONT] Crear pruebas Dumb inmediatas de entradas y salidas.
+- [ ] [FRONT] Mostrar el selector solo en filas `Pending`/`Assigned` sin calcular transiciones.
+- [ ] [FRONT] Crear prueba RN-04 inmediata de que Angular no decide transiciones.
+- [ ] [FRONT] Presentar errores bajo el formulario y usar `NotificationService` para mensajes.
+- [ ] [FRONT] Crear prueba inmediata de normalización y presentación de `ProblemDetails`.
+
+## Fase 8: Flutter Feature Orders
+
+- [ ] [MOBILE] Crear `AppConfig` y `dio_provider.dart` con la base URL mediante `--dart-define`.
+- [ ] [MOBILE] Crear `auth_interceptor.dart`, `error_interceptor.dart` y `ApiFailure`.
+- [ ] [MOBILE] Crear `TokenStorage` con `flutter_secure_storage`.
+- [ ] [MOBILE] Crear el tipo sellado `Result<T>` y `go_router` con redirect observado por Riverpod.
+- [ ] [MOBILE] Crear `features/orders/{data,domain,presentation}` según la estructura exacta.
+- [ ] [MOBILE] Crear entidades de dominio inmutables y repositorios abstractos.
+- [ ] [MOBILE] Crear casos de uso `GetDriverOrders` y `UpdateOrderStatus`.
+- [ ] [MOBILE] Crear prueba inmediata de mapeo `Model ↔ Entity`.
+- [ ] [MOBILE] Crear el datasource de pedidos usando el único `Dio` de core.
+- [ ] [MOBILE] Crear prueba inmediata del datasource y de errores `ProblemDetails`.
+- [ ] [MOBILE] Configurar `AppConfig` para recibir el token de desarrollo mediante `--dart-define=DEV_JWT=...` y entregarlo a `TokenStorage` solo en desarrollo.
+- [ ] [MOBILE] Crear prueba inmediata de que `DEV_JWT` no habilita autenticación en build productivo.
+- [ ] [MOBILE] Crear `OrdersRepositoryImpl` y providers de datasource, repositorio y casos de uso.
+- [ ] [MOBILE] Crear prueba inmediata de providers con `ProviderContainer` y overrides.
+- [ ] [MOBILE] Crear `AsyncNotifierProvider` para listar únicamente pedidos del conductor.
+- [ ] [MOBILE] Crear prueba inmediata de carga, vacío, éxito y error del provider.
+- [ ] [MOBILE] Crear `DriverOrdersPage` y `OrderCard` sin lógica de transición de negocio.
+- [ ] [MOBILE] Crear prueba RN-04 inmediata de que Flutter no calcula transiciones válidas.
+- [ ] [MOBILE] Mostrar acción según el estado recibido: `Assigned` inicia, `InTransit` confirma.
+- [ ] [MOBILE] Crear prueba inmediata de acciones visibles para `Assigned`, `InTransit`, `Pending` y `Delivered`.
+- [ ] [MOBILE] Implementar `PATCH` de estado y recarga tras `409`.
+- [ ] [MOBILE] Crear prueba inmediata de avance exitoso y recarga tras conflicto.
+
+## Fase 9: Cierre y trazabilidad
+
+- [ ] [DB] Revisar la migración por una persona antes de aplicarla localmente.
+- [ ] [DB] Ejecutar la migración local y verificar tablas, restricciones e índices.
+- [ ] [BACK] Ejecutar pruebas de arquitectura, entidad, servicio e integración.
+- [ ] [FRONT] Ejecutar lint, build y pruebas de Angular.
+- [ ] [MOBILE] Ejecutar análisis, build y pruebas de Flutter.
+- [ ] [DB][BACK][FRONT][MOBILE] Verificar trazabilidad de RN-01 a RN-07 con al menos una prueba por regla.
+- [ ] [DB][BACK][FRONT][MOBILE] Ejecutar verificación extremo a extremo: tokens de desarrollo, CORS, creación, listado, asignación activa/inactiva, avance válido, conflicto y pedido ajeno.
+- [ ] [BACK] Verificar manualmente en la Fase 9 que `dotnet user-jwts` con claim `role` autoriza las policies correspondientes.
