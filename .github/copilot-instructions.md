@@ -45,3 +45,11 @@ Si dos fuentes se contradicen, gana la de número menor y lo reportas. No lo res
 - Montos o precios tomados del cliente; entidades expuestas en DTOs o contratos de API; `any` en TypeScript; `NgModule`; `CORS AllowAnyOrigin`.
 - Lógica de negocio en controladores, componentes de Angular o widgets de Flutter.
 - Aplicar migraciones automáticamente; modificar una migración ya aplicada.
+
+## 7. Commits
+
+- Conventional commits en inglés: `type(scope): description` (feat, fix, refactor, docs, test, chore).
+- Scope: `feature-NNN` (por ejemplo `feature-001`). Descripción en imperativo, minúsculas, sin punto final, máximo 72 caracteres.
+- Un commit por tarea o grupo de tareas relacionadas de `tasks.md`; no mezcles capas ([BACK], [FRONT], [MOBILE]) en un mismo commit.
+- Prefiere commits nuevos a `--amend` si los cambios ya se subieron al remoto.
+- Al terminar una tarea, propón el mensaje de commit; no ejecutes `git commit` salvo que se te pida.
