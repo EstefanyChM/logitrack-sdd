@@ -14,13 +14,13 @@ Status: approved
 ## Fase 0: Proyectos y referencias
 
 - [x] [BACK] Crear `back/LogiTrack.sln`.
-- [ ] [BACK] Crear `LogiTrack.Common` sin dependencias.
-- [ ] [BACK] Crear `LogiTrack.Data` y agregar referencia a `LogiTrack.Common`.
-- [ ] [BACK] Crear `LogiTrack.Services` y agregar referencias a `LogiTrack.Data` y `LogiTrack.Common`.
-- [ ] [BACK] Crear `LogiTrack.Api` y agregar referencias a `LogiTrack.Services` y `LogiTrack.Common`.
-- [ ] [BACK] Crear `LogiTrack.Data.Tests` y agregar referencia a `LogiTrack.Data`.
-- [ ] [BACK] Crear `LogiTrack.Services.Tests` y agregar referencias a `LogiTrack.Services` y `LogiTrack.Common`.
-- [ ] [BACK] Crear `LogiTrack.Api.Tests` y agregar referencias a `LogiTrack.Api` y `LogiTrack.Data`.
+- [x] [BACK] Crear `LogiTrack.Common` sin dependencias.
+- [x] [BACK] Crear `LogiTrack.Data` y agregar referencia a `LogiTrack.Common`.
+- [x] [BACK] Crear `LogiTrack.Services` y agregar referencias a `LogiTrack.Data` y `LogiTrack.Common`.
+- [x] [BACK] Crear `LogiTrack.Api` y agregar referencias a `LogiTrack.Services`, `LogiTrack.Data` y `LogiTrack.Common`. La referencia a `Data` es solo para `AddDataLayer(...)` en `Program.cs` (constitución §2.1); los controladores no usan tipos de `Data`.
+- [x] [BACK] Crear `LogiTrack.Data.Tests` y agregar referencia a `LogiTrack.Data`.
+- [x] [BACK] Crear `LogiTrack.Services.Tests` y agregar referencias a `LogiTrack.Services` y `LogiTrack.Common`.
+- [x] [BACK] Crear `LogiTrack.Api.Tests` y agregar referencias a `LogiTrack.Api` y `LogiTrack.Data`.
 - [ ] [BACK] Configurar logging estructurado sin tokens, contraseñas ni datos personales.
 - [ ] [BACK] Crear prueba inmediata de que los logs estructurados no contienen tokens ni credenciales.
 - [ ] [BACK] Agregar `ICurrentUser` en `LogiTrack.Services` con `role` y `driverId` opcional.
