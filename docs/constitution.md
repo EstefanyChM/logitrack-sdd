@@ -38,7 +38,7 @@ back/
 - **Dependencias permitidas:** `Api → Services → Data → Common`. `Api` referencia `Data` únicamente en `Program.cs` para llamar a `AddDataLayer(...)`.
 - Los controladores NO DEBEN acceder al `DbContext` ni a repositorios.
 - Dentro de `Services` los DTOs se agrupan por feature (`Orders/Dtos`, `Orders/Interfaces`, `Orders/OrderService.cs`).
-- Se verifican estas reglas con **pruebas de arquitectura** (NetArchTest o similar) en CI.
+- Se verifican estas reglas con **pruebas de arquitectura** (NetArchTest.Rules) en CI.
 
 ### 2.2 Entidades ricas
 
@@ -105,6 +105,7 @@ back/
 - **Services.Tests:** orquestación con repositorios simulados (carga, confirma, mapea, traduce errores).
 - **Api.Tests:** integración con PostgreSQL real en contenedor y autenticación de prueba; verifica códigos HTTP y formato `ProblemDetails`.
 - La prueba de una regla se escribe junto a la regla, no al final de la feature.
+- **Herramientas de prueba:** xUnit con los paquetes que trae la plantilla `dotnet new xunit` (`xunit`, `xunit.runner.visualstudio`, `Microsoft.NET.Test.Sdk`), NSubstitute (dobles), aserciones nativas de xUnit, NetArchTest.Rules (arquitectura), Testcontainers.PostgreSql y Microsoft.AspNetCore.Mvc.Testing (integración). No se agregan otras librerías de prueba sin actualizar este documento.
 
 ### 2.9 Evolución prevista
 
