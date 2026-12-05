@@ -52,4 +52,4 @@ Si dos fuentes se contradicen, gana la de número menor y lo reportas. No lo res
 - Scope: `feature-NNN` (por ejemplo `feature-001`). Descripción en imperativo, minúsculas, sin punto final, máximo 72 caracteres.
 - Un commit por tarea o grupo de tareas relacionadas de `tasks.md`; no mezcles capas ([BACK], [FRONT], [MOBILE]) en un mismo commit.
 - Prefiere commits nuevos a `--amend` si los cambios ya se subieron al remoto.
-- Al terminar una tarea, propón el mensaje de commit; no ejecutes `git commit` salvo que se te pida.
+- Al terminar una tarea, propón el mensaje de commit. No ejecutes `git add`, `git commit` ni `git push`. Solo los ejecutas si te lo pido con una frase explícita como "ejecuta el commit"; invocar `/commit` no cuenta como esa petición.
