@@ -2,7 +2,7 @@
 id: "001-orders-dispatch"
 status: approved
 owner: "Estefany"
-updated: "2026-11-29"
+updated: "2026-12-04"
 ---
 
 # Feature 001: Gestión de Pedidos y Asignación de Rutas
@@ -51,7 +51,7 @@ updated: "2026-11-29"
 | RN-04 | Ni Angular ni Flutter validan transiciones de negocio; el backend es la fuente de verdad y responde `ProblemDetails` | — |
 | RN-05 | Dos modificaciones simultáneas del mismo pedido no se pisan: la que llega tarde se rechaza | 409 `order.concurrency_conflict` |
 | RN-06 | Los datos del request se validan (longitudes, `totalAmount > 0`, GUID válidos) | 400 `validation.failed` con `errors` por campo |
-| RN-07 | Un `Driver` solo opera sobre pedidos asignados a él (ver sección 2) | `PATCH` ajeno: 404 `order.not_found`. Filtro ajeno: 403 `auth.forbidden` |
+| RN-07 | Un `Driver` solo opera sobre pedidos asignados a él (ver sección 2). Un token con rol `Driver` cuyo claim `driverId` falte o no sea un GUID válido se rechaza: nunca equivale a "sin filtro" | `PATCH` ajeno: 404 `order.not_found`. Filtro ajeno: 403 `auth.forbidden`. `driverId` ausente o inválido en el token: 403 `auth.forbidden` |
 
 RN-05 usa el `xmin` de PostgreSQL como token interno de concurrencia optimista de EF Core. El contrato de la API no expone `xmin` ni utiliza ETag/`If-Match`; Angular y Flutter no reciben ni envían un token de versión. Ante dos modificaciones simultáneas, el `UnitOfWork` traduce `DbUpdateConcurrencyException` a `Error Conflict` y la API responde `409 order.concurrency_conflict`. ETag/`If-Match` queda fuera de esta feature.
 
@@ -226,6 +226,11 @@ Escenario: Pedido ajeno
   Dado un pedido asignado a otro conductor
   Cuando un conductor envía PATCH sobre ese pedido
   Entonces recibe 404 con code "order.not_found"
+
+Escenario: Conductor con token sin identidad válida
+  Dado un token con rol Driver sin claim driverId válido
+  Cuando envía GET /orders
+  Entonces recibe 403 con code "auth.forbidden" y ningún pedido
 ```
 
 ## 9. Preguntas Abiertas

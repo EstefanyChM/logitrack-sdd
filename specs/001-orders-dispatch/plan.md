@@ -68,6 +68,7 @@ Los servicios y DTOs de conductores se agrupan bajo `Services/Drivers/`.
 - CORS se configurará por lista de orígenes permitidos desde configuración; no se usará `AllowAnyOrigin`. Los orígenes se aplican solo a los clientes conocidos.
 - Un recurso ajeno de `Driver` responderá `404`; un `driverId` ajeno en filtros responderá `403`.
 - El error inesperado quedará bajo el middleware global sin exponer detalles internos.
+- Logging: `ILogger` con el formato JSON de consola integrado, sin paquetes adicionales. El control es que el código no registre headers, cuerpos, claims ni valores sensibles.
 
 ### 2.4 Pruebas backend
 

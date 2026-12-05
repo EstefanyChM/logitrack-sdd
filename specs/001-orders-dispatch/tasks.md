@@ -125,6 +125,8 @@ Status: approved
 - [ ] [BACK] Crear prueba inmediata de que el listado de `Driver` solo contiene pedidos propios.
 - [ ] [BACK] Implementar RN-07: filtro `driverId` ajeno devuelve `403 auth.forbidden`.
 - [ ] [BACK] Crear prueba inmediata de filtro ajeno de `Driver`.
+- [ ] [BACK] Implementar RN-07: un token `Driver` sin `driverId` válido se rechaza con `403 auth.forbidden` y nunca equivale a "sin filtro".
+- [ ] [BACK] Crear prueba inmediata de que un token `Driver` sin `driverId` válido recibe `403 auth.forbidden` y ningún pedido.
 - [ ] [BACK] Implementar RN-07: `PATCH` sobre pedido ajeno devuelve `404 order.not_found`.
 - [ ] [BACK] Crear prueba inmediata de integración para `PATCH` ajeno.
 
