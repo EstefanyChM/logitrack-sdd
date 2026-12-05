@@ -21,11 +21,11 @@ Status: approved
 - [x] [BACK] Crear `LogiTrack.Data.Tests` y agregar referencia a `LogiTrack.Data`.
 - [x] [BACK] Crear `LogiTrack.Services.Tests` y agregar referencias a `LogiTrack.Services` y `LogiTrack.Common`.
 - [x] [BACK] Crear `LogiTrack.Api.Tests` y agregar referencias a `LogiTrack.Api` y `LogiTrack.Data`.
-- [ ] [BACK] Configurar logging estructurado sin tokens, contraseñas ni datos personales.
-- [ ] [BACK] Crear prueba inmediata de que los logs estructurados no contienen tokens ni credenciales.
-- [ ] [BACK] Agregar `ICurrentUser` en `LogiTrack.Services` con `role` y `driverId` opcional.
-- [ ] [BACK] Implementar `ICurrentUser` en `LogiTrack.Api` leyendo los claims del `ClaimsPrincipal`.
-- [ ] [BACK] Crear pruebas inmediatas de `ICurrentUser` para `Operator`, `Driver` y claims faltantes.
+- [x] [BACK] Configurar logging estructurado sin tokens, contraseñas ni datos personales.
+- [x] [BACK] Crear prueba inmediata de que los logs estructurados no contienen tokens ni credenciales.
+- [x] [BACK] Agregar `ICurrentUser` en `LogiTrack.Services` con `role` y `driverId` opcional.
+- [x] [BACK] Implementar `ICurrentUser` en `LogiTrack.Api` leyendo los claims del `ClaimsPrincipal`.
+- [x] [BACK] Crear pruebas inmediatas de `ICurrentUser` para `Operator`, `Driver` y claims faltantes.
 - [ ] [BACK] Crear prueba de arquitectura a nivel de tipos para `Api → Services → Data → Common`.
 - [ ] [BACK] Crear prueba de arquitectura que rechace referencias de controladores a tipos de `LogiTrack.Data`.
 - [ ] [BACK] Crear prueba de arquitectura que rechace entidades de `LogiTrack.Data` en API públicas de `LogiTrack.Services`.
