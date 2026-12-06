@@ -32,14 +32,14 @@ Status: approved
 
 ## Fase 1: Persistencia base
 
-- [ ] [DB] Definir `Driver` como entidad rica con `id`, `fullName` y `isActive`.
-- [ ] [DB] Definir `Order` como entidad rica con los campos del modelo de datos.
-- [ ] [DB] Definir `OrderStatus` con `Pending`, `Assigned`, `InTransit` y `Delivered`.
-- [ ] [DB] Configurar GUID v7 mediante `Guid.CreateVersion7()` en las fábricas.
-- [ ] [DB] Configurar `xmin` como row version en una propiedad `uint` de `Order`.
-- [ ] [DB] Crear configuraciones Fluent API de `Order` y `Driver` sin atributos EF en las entidades.
-- [ ] [DB] Crear `LogiTrackDbContext` interno con conjuntos de `Orders` y `Drivers`.
-- [ ] [DB] Agregar `InternalsVisibleTo("LogiTrack.Api.Tests")` a `LogiTrack.Data` para el fixture de Testcontainers y la prueba con dos `DbContext`.
+- [x] [DB] Definir `Driver` como entidad rica con `id`, `fullName` y `isActive`.
+- [x] [DB] Definir `Order` como entidad rica con los campos del modelo de datos.
+- [x] [DB] Definir `OrderStatus` con `Pending`, `Assigned`, `InTransit` y `Delivered`.
+- [x] [DB] Configurar GUID v7 mediante `Guid.CreateVersion7()` en las fábricas.
+- [x] [DB] Configurar `xmin` como row version en una propiedad `uint` de `Order`.
+- [x] [DB] Crear configuraciones Fluent API de `Order` y `Driver` sin atributos EF en las entidades.
+- [x] [DB] Crear `LogiTrackDbContext` interno con conjuntos de `Orders` y `Drivers`.
+- [x] [DB] Agregar `InternalsVisibleTo("LogiTrack.Api.Tests")` a `LogiTrack.Data` para el fixture de Testcontainers y la prueba con dos `DbContext`.
 - [ ] [BACK] Crear `public partial class Program` en `LogiTrack.Api` para que `WebApplicationFactory` pueda iniciar la aplicación.
 - [ ] [BACK] Configurar `WebApplicationFactory` con entorno `Testing`.
 - [ ] [DB] Configurar índices de filtrado en `Order.Status` y `Order.DriverId`.
