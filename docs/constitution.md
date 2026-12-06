@@ -88,6 +88,7 @@ back/
 - Todo agregado con riesgo de ediciones simultáneas lleva **token de concurrencia optimista**: columna `xmin` de PostgreSQL mapeada con `IsRowVersion()` sobre una propiedad `uint`.
 - Fechas en `timestamptz` y UTC. Índices en columnas de filtrado frecuente.
 - Los datos semilla se definen en migraciones o en un seeder explícito, no en el `DbContext`.
+- **Paquetes de persistencia:** `Npgsql.EntityFrameworkCore.PostgreSQL` en `LogiTrack.Data`; `Microsoft.EntityFrameworkCore.Design` en `LogiTrack.Api` (proyecto de arranque para las migraciones); `dotnet-ef` como herramienta local versionada en `.config/dotnet-tools.json`. No se agregan otros paquetes de acceso a datos sin actualizar este documento.
 
 ### 2.7 Autenticación, autorización y seguridad
 
