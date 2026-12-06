@@ -41,6 +41,11 @@ Los servicios y DTOs de conductores se agrupan bajo `Services/Drivers/`.
 
 - `Driver` y `Order` serán entidades ricas con constructor privado sin parámetros, propiedades con `private set` y métodos de comportamiento.
 - Las configuraciones EF Core usarán Fluent API e incluirán el `xmin` mapeado como row version sobre `uint`.
+- `Order.CreatedAt` es `DateTimeOffset` con offset cero (UTC), columna `timestamptz`. La fábrica lo recibe como parámetro; el servicio le pasa la hora actual en UTC.
+- El token de concurrencia es la propiedad `uint Version` de `Order` (`private set`), mapeada a `xmin` con `IsRowVersion()`. No se asigna desde el dominio ni se expone en DTOs ni contratos.
+- `Order.DriverId` es `Guid?` con clave foránea opcional hacia `Driver` (`DeleteBehavior.Restrict`) y sin propiedades de navegación.
+- `OrderStatus` se guarda como texto en la base de datos.
+- Dentro de `Data`: entidades y enums en `Entities/`, `LogiTrackDbContext` en `Persistence/` y las configuraciones en `Persistence/Configurations/`.
 - `LogiTrack.Data` agrega `InternalsVisibleTo("LogiTrack.Api.Tests")` para que el fixture de integración y la prueba de concurrencia puedan crear dos `DbContext` internos sobre Testcontainers. `LogiTrack.Api` expone `public partial class Program` para `WebApplicationFactory`.
 - PostgreSQL se configura mediante variables de entorno o `user-secrets`.
 - Las migraciones se generan explícitamente. En desarrollo se aplican manualmente con `dotnet ef database update --project src/LogiTrack.Data/LogiTrack.Data.csproj --startup-project src/LogiTrack.Api/LogiTrack.Api.csproj` contra PostgreSQL local antes de iniciar la API; nunca se aplican automáticamente al arrancar. En las pruebas `LogiTrack.Api.Tests`, Testcontainers crea una base PostgreSQL nueva y el fixture aplica explícitamente las migraciones en el contexto de pruebas antes de ejecutar los tests.
