@@ -29,13 +29,6 @@ Status: approved
 - [x] [BACK] Crear prueba de arquitectura a nivel de tipos para `Api → Services → Data → Common`.
 - [x] [BACK] Crear prueba de arquitectura que rechace referencias de controladores a tipos de `LogiTrack.Data`.
 - [x] [BACK] Crear prueba de arquitectura que rechace entidades de `LogiTrack.Data` en API públicas de `LogiTrack.Services`.
-- [ ] [FRONT] Crear el proyecto Angular 19+ con TypeScript strict y Standalone Components.
-- [ ] [FRONT] Configurar ESLint con `no-console`, `strict` y `noImplicitAny`.
-- [ ] [FRONT] Crear `environment.development.ts` versionado con `devToken: ''` y leerlo desde `AuthStore` solo en desarrollo.
-- [ ] [FRONT] Crear `environment.local.ts` ignorado por Git para el JWT real y combinarlo como override de desarrollo; nunca versionar el token.
-- [ ] [FRONT] Configurar `fileReplacements` de Angular para reemplazar el environment de desarrollo por uno de producción con `devToken` vacío.
-- [ ] [MOBILE] Crear el proyecto Flutter 3.24+ con Riverpod y estructura Feature-First.
-- [ ] [MOBILE] Configurar `flutter_lints` con `strict-casts`.
 
 ## Fase 1: Persistencia base
 
@@ -161,6 +154,11 @@ Status: approved
 
 ## Fase 7: Angular Feature Orders
 
+- [ ] [FRONT] Crear el proyecto Angular 19+ con TypeScript strict y Standalone Components.
+- [ ] [FRONT] Configurar ESLint con `no-console`, `strict` y `noImplicitAny`.
+- [ ] [FRONT] Crear `environment.development.ts` versionado con `devToken: ''` y leerlo desde `AuthStore` solo en desarrollo.
+- [ ] [FRONT] Crear `environment.local.ts` ignorado por Git para el JWT real y combinarlo como override de desarrollo; nunca versionar el token.
+- [ ] [FRONT] Configurar `fileReplacements` de Angular para reemplazar el environment de desarrollo por uno de producción con `devToken` vacío.
 - [ ] [FRONT] Crear `AuthStore` con lectura de `devToken` solo en desarrollo y encapsulación del token.
 - [ ] [FRONT] Crear guards funcionales `auth.guard.ts` y `role.guard.ts`.
 - [ ] [FRONT] Crear interceptors funcionales `auth.interceptor.ts` y `error.interceptor.ts`.
@@ -189,6 +187,8 @@ Status: approved
 
 ## Fase 8: Flutter Feature Orders
 
+- [ ] [MOBILE] Crear el proyecto Flutter 3.24+ con Riverpod y estructura Feature-First.
+- [ ] [MOBILE] Configurar `flutter_lints` con `strict-casts`.
 - [ ] [MOBILE] Crear `AppConfig` y `dio_provider.dart` con la base URL mediante `--dart-define`.
 - [ ] [MOBILE] Crear `auth_interceptor.dart`, `error_interceptor.dart` y `ApiFailure`.
 - [ ] [MOBILE] Crear `TokenStorage` con `flutter_secure_storage`.
