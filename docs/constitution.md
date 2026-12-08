@@ -87,6 +87,7 @@ back/
 - PostgreSQL con EF Core y migraciones explícitas, revisadas antes de aplicarse; nunca `Database.Migrate()` automático en producción.
 - Todo agregado con riesgo de ediciones simultáneas lleva **token de concurrencia optimista**: columna `xmin` de PostgreSQL mapeada con `IsRowVersion()` sobre una propiedad `uint`.
 - Fechas en `timestamptz` y UTC. Índices en columnas de filtrado frecuente.
+- **Nombres en la base de datos:** tablas y columnas usan los nombres de las entidades en PascalCase (`Orders`, `Drivers`), tal como los genera EF Core. No se usan plugins de convenciones de nombres.
 - Los datos semilla se definen en migraciones o en un seeder explícito, no en el `DbContext`.
 - **Paquetes de persistencia:** `Npgsql.EntityFrameworkCore.PostgreSQL` en `LogiTrack.Data`; `Microsoft.EntityFrameworkCore.Design` en `LogiTrack.Api` (proyecto de arranque para las migraciones); `dotnet-ef` como herramienta local versionada en `.config/dotnet-tools.json`. No se agregan otros paquetes de acceso a datos sin actualizar este documento.
 
