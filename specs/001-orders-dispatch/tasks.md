@@ -46,12 +46,12 @@ Status: approved
 - [x] [DB] Crear `IOrderRepository` e `IUnitOfWork` en `Data`.
 - [x] [DB] Crear `IDriverRepository` en `Data` con operaciones por identificador y listado activo.
 - [ ] [DB] Configurar PostgreSQL con cadena obtenida de configuración o secretos.
+- [ ] [BACK] Configurar `LogiTrack.Api` para usar `LogiTrack.Data` mediante `AddDataLayer(...)` únicamente en `Program.cs`, después de crear el `DbContext`.
 - [ ] [DB] Crear la migración explícita inicial con tablas, restricciones e índices.
 - [ ] [DB] Crear la clase independiente `DevelopmentDriverSeeder` con GUID activo `fa85f645-7174-4562-b3fc-2c963f66afa6` y GUID inactivo `b22c6d89-4d17-48be-a438-5f3c6a1e07a1`, ambos documentados para claims de prueba.
 - [ ] [DB] Hacer `DevelopmentDriverSeeder` idempotente mediante búsqueda/upsert por GUID fijo, sin modificar datos fuera de su semilla.
 - [ ] [DB] Definir la aplicación de migraciones: `dotnet ef database update --project src/LogiTrack.Data/LogiTrack.Data.csproj --startup-project src/LogiTrack.Api/LogiTrack.Api.csproj` manual en Development y aplicación explícita de migraciones en el fixture PostgreSQL de `LogiTrack.Api.Tests`.
 - [ ] [BACK] Ejecutar `DevelopmentDriverSeeder` únicamente en `Development` desde el arranque de la API, sin migración de datos ni seeding en el `DbContext`.
-- [ ] [BACK] Configurar `LogiTrack.Api` para usar `LogiTrack.Data` mediante `AddDataLayer(...)` únicamente en `Program.cs`, después de crear el `DbContext`.
 - [ ] [DB][BACK] Crear pruebas inmediatas con entorno `Testing` de que el seeder carga el conductor inactivo y no se ejecuta fuera de `Development`.
 
 ## Fase 2: Contratos comunes y RN-01/RN-06
