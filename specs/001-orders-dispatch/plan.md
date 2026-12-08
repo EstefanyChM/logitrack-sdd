@@ -54,6 +54,8 @@ Los servicios y DTOs de conductores se agrupan bajo `Services/Drivers/`.
   - conductor inactivo: `b22c6d89-4d17-48be-a438-5f3c6a1e07a1`.
   Los GUID fijos corresponden a los claims `driverId` usados por los JWT creados con `dotnet user-jwts`. No se usa migración de datos ni seeding automático en el `DbContext`.
 - Los repositorios serán específicos: `IOrderRepository`, `IDriverRepository` e `IUnitOfWork` en `Data`.
+- La cadena de conexión se lee de `ConnectionStrings:LogiTrack` (user-secrets o variable de entorno); `AddDataLayer(IServiceCollection, IConfiguration)` en `Data` registra el `DbContext` sin validar la cadena al arrancar.
+- Operaciones de repositorio: `IOrderRepository` (`GetByIdAsync`, `AddAsync`, `ListAsync(status, driverId)` por `CreatedAt` descendente), `IDriverRepository` (`GetByIdAsync`, `ListAsync(isActive)`) e `IUnitOfWork` (`SaveChangesAsync`); todas asíncronas, devuelven entidades o `null`.
 
 ### 2.3 Servicios, API y seguridad
 
