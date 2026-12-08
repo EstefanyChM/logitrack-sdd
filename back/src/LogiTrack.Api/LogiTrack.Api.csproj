@@ -4,6 +4,10 @@
     <ProjectReference Include="..\LogiTrack.Services\LogiTrack.Services.csproj" />
     <ProjectReference Include="..\LogiTrack.Common\LogiTrack.Common.csproj" />
     <ProjectReference Include="..\LogiTrack.Data\LogiTrack.Data.csproj" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
   </ItemGroup>
 
   <PropertyGroup>
