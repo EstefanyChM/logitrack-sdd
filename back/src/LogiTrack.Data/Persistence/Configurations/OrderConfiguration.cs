@@ -32,5 +32,7 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
             .WithMany()
             .HasForeignKey(order => order.DriverId)
             .OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(order => order.Status);
+        builder.HasIndex(order => order.DriverId);
     }
 }

@@ -40,11 +40,11 @@ Status: approved
 - [x] [DB] Crear configuraciones Fluent API de `Order` y `Driver` sin atributos EF en las entidades.
 - [x] [DB] Crear `LogiTrackDbContext` interno con conjuntos de `Orders` y `Drivers`.
 - [x] [DB] Agregar `InternalsVisibleTo("LogiTrack.Api.Tests")` a `LogiTrack.Data` para el fixture de Testcontainers y la prueba con dos `DbContext`.
-- [ ] [BACK] Crear `public partial class Program` en `LogiTrack.Api` para que `WebApplicationFactory` pueda iniciar la aplicación.
-- [ ] [BACK] Configurar `WebApplicationFactory` con entorno `Testing`.
-- [ ] [DB] Configurar índices de filtrado en `Order.Status` y `Order.DriverId`.
-- [ ] [DB] Crear `IOrderRepository` e `IUnitOfWork` en `Data`.
-- [ ] [DB] Crear `IDriverRepository` en `Data` con operaciones por identificador y listado activo.
+- [x] [BACK] Crear `public partial class Program` en `LogiTrack.Api` para que `WebApplicationFactory` pueda iniciar la aplicación.
+- [x] [BACK] Configurar `WebApplicationFactory` con entorno `Testing`.
+- [x] [DB] Configurar índices de filtrado en `Order.Status` y `Order.DriverId`.
+- [x] [DB] Crear `IOrderRepository` e `IUnitOfWork` en `Data`.
+- [x] [DB] Crear `IDriverRepository` en `Data` con operaciones por identificador y listado activo.
 - [ ] [DB] Configurar PostgreSQL con cadena obtenida de configuración o secretos.
 - [ ] [DB] Crear la migración explícita inicial con tablas, restricciones e índices.
 - [ ] [DB] Crear la clase independiente `DevelopmentDriverSeeder` con GUID activo `fa85f645-7174-4562-b3fc-2c963f66afa6` y GUID inactivo `b22c6d89-4d17-48be-a438-5f3c6a1e07a1`, ambos documentados para claims de prueba.
