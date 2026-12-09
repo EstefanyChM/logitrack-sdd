@@ -1,12 +1,36 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.Configuration;
 
 namespace LogiTrack.Api.Tests;
 
 public sealed class ApiWebApplicationFactory : WebApplicationFactory<Program>
 {
+    private readonly string _environment;
+    private readonly string? _connectionString;
+
+    public ApiWebApplicationFactory()
+        : this("Testing")
+    {
+    }
+
+    internal ApiWebApplicationFactory(string environment, string? connectionString = null)
+    {
+        _environment = environment;
+        _connectionString = connectionString;
+    }
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        builder.UseEnvironment("Testing");
+        builder.UseEnvironment(_environment);
+
+        if (_connectionString is not null)
+        {
+            builder.ConfigureAppConfiguration((_, configuration) =>
+                configuration.AddInMemoryCollection(new Dictionary<string, string?>
+                {
+                    ["ConnectionStrings:LogiTrack"] = _connectionString
+                }));
+        }
     }
 }

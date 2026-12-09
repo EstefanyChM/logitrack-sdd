@@ -1,3 +1,4 @@
+using LogiTrack.Data.Seeding;
 using LogiTrack.Data.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -13,6 +14,8 @@ public static class DataLayerServiceCollectionExtensions
     {
         services.AddDbContext<LogiTrackDbContext>(options =>
             options.UseNpgsql(configuration.GetConnectionString("LogiTrack")));
+        services.AddScoped<DevelopmentDriverSeeder>();
+        services.AddHostedService<DevelopmentDriverSeederHostedService>();
 
         return services;
     }

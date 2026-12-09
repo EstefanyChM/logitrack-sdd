@@ -24,4 +24,14 @@ public class Driver
             IsActive = isActive
         };
     }
+
+    internal static Driver Create(Guid id, string fullName, bool isActive)
+    {
+        return new Driver
+        {
+            Id = id,
+            FullName = fullName,
+            IsActive = isActive
+        };
+    }
 }
