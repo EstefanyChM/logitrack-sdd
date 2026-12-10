@@ -89,7 +89,7 @@ back/
 - Fechas en `timestamptz` y UTC. Índices en columnas de filtrado frecuente.
 - **Nombres en la base de datos:** tablas y columnas usan los nombres de las entidades en PascalCase (`Orders`, `Drivers`), tal como los genera EF Core. No se usan plugins de convenciones de nombres.
 - Los datos semilla se definen en migraciones o en un seeder explícito, no en el `DbContext`.
-- **Paquetes de persistencia:** `Npgsql.EntityFrameworkCore.PostgreSQL` en `LogiTrack.Data`; `Microsoft.EntityFrameworkCore.Design` en `LogiTrack.Api` (proyecto de arranque para las migraciones); `dotnet-ef` como herramienta local versionada en `.config/dotnet-tools.json`. No se agregan otros paquetes de acceso a datos sin actualizar este documento.
+- **Paquetes de persistencia:** `Npgsql.EntityFrameworkCore.PostgreSQL` y `Microsoft.Extensions.Hosting.Abstractions` (servicio de arranque del seeder) en `LogiTrack.Data`; `Microsoft.EntityFrameworkCore.Design` en `LogiTrack.Api` (proyecto de arranque para las migraciones); `dotnet-ef` como herramienta local versionada en `.config/dotnet-tools.json`. No se agregan otros paquetes de acceso a datos sin actualizar este documento.
 - **Versión de PostgreSQL:** 18 (desarrollo local y pruebas de integración con Testcontainers, imagen `postgres:18`). Un cambio de versión mayor se decide actualizando este documento.
 
 ### 2.7 Autenticación, autorización y seguridad
