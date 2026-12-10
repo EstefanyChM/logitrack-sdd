@@ -1,0 +1,11 @@
+using LogiTrack.Common;
+using LogiTrack.Services.Orders.Dtos;
+
+namespace LogiTrack.Services.Orders.Interfaces;
+
+public interface IOrderService
+{
+    Task<Result<OrderResponse>> CreateAsync(
+        CreateOrderRequest request,
+        CancellationToken cancellationToken);
+}

@@ -65,10 +65,10 @@ Status: approved
 - [x] [BACK] Crear en `LogiTrack.Data.Tests` pruebas de RN-01: creación válida y normalización de `createdAt` a UTC.
 - [x] [BACK] Implementar RN-06 en `Order.Create(...)`: nombre obligatorio, dirección obligatoria, monto positivo con máximo dos decimales y límite `9999999.99`.
 - [x] [BACK] Crear en `LogiTrack.Data.Tests` pruebas de entidad para cada rechazo de RN-06.
-- [ ] [BACK] Crear DTOs bajo `Services/Orders/Dtos` e interfaces bajo `Services/Orders/Interfaces`.
-- [ ] [BACK] Configurar los DTOs para validar únicamente forma: bindings, presentes, tipos y GUID válidos.
-- [ ] [BACK] Unificar las respuestas de validación como `ProblemDetails` con código `validation.failed` y `errors` por campo.
-- [ ] [BACK] Crear pruebas inmediatas de validación de forma y del formato único `ProblemDetails`.
+- [x] [BACK] Crear DTOs bajo `Services/Orders/Dtos` e interfaces bajo `Services/Orders/Interfaces`.
+- [x] [BACK] Configurar los DTOs para validar únicamente forma: bindings, presentes, tipos y GUID válidos.
+- [x] [BACK] Unificar las respuestas de validación como `ProblemDetails` con código `validation.failed` y `errors` por campo.
+- [x] [BACK] Crear pruebas inmediatas de validación de forma y del formato único `ProblemDetails`.
 - [ ] [BACK] Implementar `OrderService.Create` cargando el caso de creación, llamando a `Order.Create`, confirmando una vez y mapeando el DTO.
 - [ ] [BACK] Crear pruebas de `OrderService.Create` para carga/mapeo, resultado válido y una sola llamada a `SaveChangesAsync`.
 

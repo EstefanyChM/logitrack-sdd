@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using LogiTrack.Api.Tests.Http;
 
 namespace LogiTrack.Api.Tests;
 
@@ -23,6 +25,10 @@ public sealed class ApiWebApplicationFactory : WebApplicationFactory<Program>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment(_environment);
+        builder.ConfigureServices(services =>
+            services
+                .AddControllers()
+                .AddApplicationPart(typeof(ModelValidationTestController).Assembly));
 
         if (_connectionString is not null)
         {
