@@ -76,6 +76,7 @@ Los servicios y DTOs de conductores se agrupan bajo `Services/Drivers/`.
 - Un recurso ajeno de `Driver` responderá `404`; un `driverId` ajeno en filtros responderá `403`.
 - El error inesperado quedará bajo el middleware global sin exponer detalles internos.
 - Logging: `ILogger` con el formato JSON de consola integrado, sin paquetes adicionales. El control es que el código no registre headers, cuerpos, claims ni valores sensibles.
+- `Order.Create` acumula todos los errores de campo en un único `ValidationError`, con claves en camelCase (`customerName`, `deliveryAddress`, `totalAmount`) y mensajes en español. "Obligatorio" significa no nulo y no solo espacios; los textos se guardan recortados. `createdAt` se normaliza a UTC.
 
 ### 2.4 Pruebas backend
 
