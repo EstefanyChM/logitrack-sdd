@@ -19,7 +19,7 @@ Status: approved
 - [x] [BACK] Crear `LogiTrack.Services` y agregar referencias a `LogiTrack.Data` y `LogiTrack.Common`.
 - [x] [BACK] Crear `LogiTrack.Api` y agregar referencias a `LogiTrack.Services`, `LogiTrack.Data` y `LogiTrack.Common`. La referencia a `Data` es solo para `AddDataLayer(...)` en `Program.cs` (constitución §2.1); los controladores no usan tipos de `Data`.
 - [x] [BACK] Crear `LogiTrack.Data.Tests` y agregar referencia a `LogiTrack.Data`.
-- [x] [BACK] Crear `LogiTrack.Services.Tests` y agregar referencias a `LogiTrack.Services` y `LogiTrack.Common`.
+- [x] [BACK] Crear `LogiTrack.Services.Tests` y agregar referencias a `LogiTrack.Services`, `LogiTrack.Common` y `LogiTrack.Data`.
 - [x] [BACK] Crear `LogiTrack.Api.Tests` y agregar referencias a `LogiTrack.Api` y `LogiTrack.Data`.
 - [x] [BACK] Configurar logging estructurado sin tokens, contraseñas ni datos personales.
 - [x] [BACK] Crear prueba inmediata de que los logs estructurados no contienen tokens ni credenciales.
@@ -69,8 +69,8 @@ Status: approved
 - [x] [BACK] Configurar los DTOs para validar únicamente forma: bindings, presentes, tipos y GUID válidos.
 - [x] [BACK] Unificar las respuestas de validación como `ProblemDetails` con código `validation.failed` y `errors` por campo.
 - [x] [BACK] Crear pruebas inmediatas de validación de forma y del formato único `ProblemDetails`.
-- [ ] [BACK] Implementar `OrderService.Create` cargando el caso de creación, llamando a `Order.Create`, confirmando una vez y mapeando el DTO.
-- [ ] [BACK] Crear pruebas de `OrderService.Create` para carga/mapeo, resultado válido y una sola llamada a `SaveChangesAsync`.
+- [x] [BACK] Implementar `OrderService.Create` cargando el caso de creación, llamando a `Order.Create`, confirmando una vez y mapeando el DTO.
+- [x] [BACK] Crear pruebas de `OrderService.Create` para carga/mapeo, resultado válido y una sola llamada a `SaveChangesAsync`.
 
 ## Fase 3: Asignación y RN-02
 
