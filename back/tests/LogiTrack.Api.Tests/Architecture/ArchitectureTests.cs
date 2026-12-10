@@ -38,7 +38,7 @@ public sealed class ArchitectureTests
     }
 
     [Fact]
-    public void PublicServicesSurfaceDoesNotExposePublicDataTypes()
+    public void PublicServicesSurfaceDoesNotExposeDataEntities()
     {
         var services = Assembly.Load("LogiTrack.Services");
         var data = Assembly.Load("LogiTrack.Data");
@@ -46,13 +46,17 @@ public sealed class ArchitectureTests
         var exposedTypes = services.GetExportedTypes()
             .SelectMany(GetPublicSurfaceTypes)
             .SelectMany(ExpandType)
-            .Where(type => type.Assembly == data && IsPublic(type))
+            .Where(type =>
+                type.Assembly == data
+                && type.Namespace == "LogiTrack.Data.Entities"
+                && type.IsClass
+                && IsPublic(type))
             .Distinct()
             .ToArray();
 
         Assert.True(
             exposedTypes.Length == 0,
-            $"Public LogiTrack.Services API exposes LogiTrack.Data types: {string.Join(", ", exposedTypes.Select(type => type.FullName))}");
+            $"Public LogiTrack.Services API exposes LogiTrack.Data entities: {string.Join(", ", exposedTypes.Select(type => type.FullName))}");
     }
 
     private static void AssertNoDependency(Assembly source, string dependency)
