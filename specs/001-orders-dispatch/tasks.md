@@ -75,11 +75,11 @@ Status: approved
 ## Fase 3: Asignación y RN-02
 
 - [x] [BACK] Implementar y probar conjuntamente `Order.AssignDriver(Driver)`: acepta `Pending`/`Assigned`, valida `Driver.IsActive`, rechaza estados no asignables y cubre estos casos en `LogiTrack.Data.Tests`.
-- [ ] [BACK] Implementar `IOrderRepository` sin tipos EF ni `IQueryable` fuera de `Data`.
-- [ ] [DB] Implementar `IDriverRepository` sin tipos EF ni `IQueryable` fuera de `Data`.
-- [ ] [DB] Implementar `IUnitOfWork` sobre `LogiTrackDbContext`, con una sola confirmación por caso de uso.
-- [ ] [DB] Registrar los repositorios y `IUnitOfWork` en `AddDataLayer(...)`.
-- [ ] [DB] Crear pruebas de integración de los repositorios con el fixture de PostgreSQL: agregar y obtener un pedido, listado con filtros ordenado por `createdAt` descendente, y listado de conductores completo y activo.
+- [x] [BACK] Implementar `IOrderRepository` sin tipos EF ni `IQueryable` fuera de `Data`.
+- [x] [DB] Implementar `IDriverRepository` sin tipos EF ni `IQueryable` fuera de `Data`.
+- [x] [DB] Implementar `IUnitOfWork` sobre `LogiTrackDbContext`, con una sola confirmación por caso de uso.
+- [x] [DB] Registrar los repositorios y `IUnitOfWork` en `AddDataLayer(...)`.
+- [x] [DB] Crear pruebas de integración de los repositorios con el fixture de PostgreSQL: agregar y obtener un pedido, listado con filtros ordenado por `createdAt` descendente, y listado de conductores completo y activo.
 - [ ] [BACK] Implementar `OrderService.Assign` cargando pedido y conductor, aplicando la regla y confirmando una vez.
 - [ ] [BACK] Implementar RN-02: rechazar pedido inexistente con `404 order.not_found`.
 - [ ] [BACK] Crear prueba inmediata de servicio para pedido inexistente.

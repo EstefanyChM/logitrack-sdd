@@ -38,4 +38,11 @@ public sealed class PostgreSqlFixture : IAsyncLifetime
         await using var dbContext = CreateDbContext();
         await dbContext.Drivers.ExecuteDeleteAsync();
     }
+
+    public async Task ClearDataAsync()
+    {
+        await using var dbContext = CreateDbContext();
+        await dbContext.Orders.ExecuteDeleteAsync();
+        await dbContext.Drivers.ExecuteDeleteAsync();
+    }
 }
