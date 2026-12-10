@@ -92,10 +92,10 @@ Status: approved
 
 ## Fase 4: Transiciones y RN-03/RN-05
 
-- [ ] [BACK] Implementar en `Order.StartDelivery` la transición `Assigned → InTransit`.
-- [ ] [BACK] Crear pruebas válidas e inválidas de `StartDelivery`, incluida repetición de estado.
-- [ ] [BACK] Implementar en `Order.MarkAsDelivered` la transición `InTransit → Delivered`.
-- [ ] [BACK] Crear pruebas válidas e inválidas de `MarkAsDelivered`, incluidos saltos desde `Assigned`.
+- [x] [BACK] Implementar en `Order.StartDelivery` la transición `Assigned → InTransit`.
+- [x] [BACK] Crear pruebas válidas e inválidas de `StartDelivery`, incluida repetición de estado.
+- [x] [BACK] Implementar en `Order.MarkAsDelivered` la transición `InTransit → Delivered`.
+- [x] [BACK] Crear pruebas válidas e inválidas de `MarkAsDelivered`, incluidos saltos desde `Assigned`.
 - [x] [BACK] Implementar RN-05 con row version `xmin` en `Order`.
 - [ ] [BACK] Traducir `DbUpdateConcurrencyException` a `409 order.concurrency_conflict` dentro de `IUnitOfWork`.
 - [ ] [BACK] Implementar `OrderService.ChangeStatus` cargando el pedido y el usuario actual, aplicando el método de estado correspondiente y confirmando una vez.
@@ -109,6 +109,7 @@ Status: approved
 - [ ] [BACK] Crear pruebas para `?status=7` y `?status=foo` que verifican `400 validation.failed`.
 - [ ] [BACK] Validar `newStatus` con `JsonStringEnumConverter(allowIntegerValues: false)` y rechazar entero o nombre desconocido con `400 validation.failed`.
 - [ ] [BACK] Crear pruebas del cuerpo `newStatus` con el entero JSON `7` y la cadena `"foo"` que verifican `400 validation.failed`.
+
 ## Fase 5: Recursos, autorización y RN-07
 
 - [ ] [BACK] Implementar el listado con filtro opcional por `status` y `driverId`, ordenado por `createdAt` descendente.

@@ -24,6 +24,34 @@ public class Order
 
     public uint Version { get; private set; }
 
+    public Result StartDelivery()
+    {
+        if (Status != OrderStatus.Assigned)
+        {
+            return Result.Failure(
+                Error.Conflict(
+                    "order.invalid_transition",
+                    $"No se puede iniciar la entrega desde el estado {Status}."));
+        }
+
+        Status = OrderStatus.InTransit;
+        return Result.Success();
+    }
+
+    public Result MarkAsDelivered()
+    {
+        if (Status != OrderStatus.InTransit)
+        {
+            return Result.Failure(
+                Error.Conflict(
+                    "order.invalid_transition",
+                    $"No se puede completar la entrega desde el estado {Status}."));
+        }
+
+        Status = OrderStatus.Delivered;
+        return Result.Success();
+    }
+
     public Result AssignDriver(Driver driver)
     {
         ArgumentNullException.ThrowIfNull(driver);

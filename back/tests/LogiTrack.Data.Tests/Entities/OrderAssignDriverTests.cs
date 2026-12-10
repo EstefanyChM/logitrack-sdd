@@ -1,4 +1,3 @@
-using System.Reflection;
 using LogiTrack.Common;
 using LogiTrack.Data.Entities;
 
@@ -82,7 +81,8 @@ public sealed class OrderAssignDriverTests
         var order = CreateOrder();
         var previousDriver = Driver.Create("Carlos Quispe", true);
         Assert.True(order.AssignDriver(previousDriver).IsSuccess);
-        SetStatus(order, OrderStatus.Delivered);
+        Assert.True(order.StartDelivery().IsSuccess);
+        Assert.True(order.MarkAsDelivered().IsSuccess);
         var newDriver = Driver.Create("Marta Rojas", true);
 
         var result = order.AssignDriver(newDriver);
@@ -121,16 +121,15 @@ public sealed class OrderAssignDriverTests
         var order = CreateOrder();
         var driver = Driver.Create("Carlos Quispe", true);
         Assert.True(order.AssignDriver(driver).IsSuccess);
-        SetStatus(order, OrderStatus.InTransit);
+        Assert.True(order.StartDelivery().IsSuccess);
         return (order, driver);
     }
 
-    private static void SetStatus(Order order, OrderStatus status)
+    private static (Order Order, Driver Driver) CreateDeliveredOrder()
     {
-        var setter = typeof(Order)
-            .GetProperty(nameof(Order.Status), BindingFlags.Instance | BindingFlags.Public)!
-            .GetSetMethod(nonPublic: true)!;
-        setter.Invoke(order, [status]);
+        var (order, driver) = CreateInTransitOrder();
+        Assert.True(order.MarkAsDelivered().IsSuccess);
+        return (order, driver);
     }
 
     private static void AssertConflict(Result result, string code)
