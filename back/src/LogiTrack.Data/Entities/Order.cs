@@ -1,3 +1,5 @@
+using LogiTrack.Common;
+
 namespace LogiTrack.Data.Entities;
 
 public class Order
@@ -22,26 +24,83 @@ public class Order
 
     public uint Version { get; private set; }
 
-    /// <summary>
-    /// Firma provisional; RN-01 y RN-06 la reemplazan en la Fase 2
-    /// </summary>
-    public static Order Create(
+    public static Result<Order> Create(
         string customerName,
         string deliveryAddress,
         decimal totalAmount,
-        OrderStatus status,
-        Guid? driverId,
         DateTimeOffset createdAt)
     {
-        return new Order
+        var trimmedCustomerName = customerName?.Trim() ?? string.Empty;
+        var trimmedDeliveryAddress = deliveryAddress?.Trim() ?? string.Empty;
+        var errors = new Dictionary<string, List<string>>();
+
+        if (trimmedCustomerName.Length == 0)
+        {
+            AddValidationError(errors, "customerName", "Es obligatorio.");
+        }
+        else if (trimmedCustomerName.Length > 120)
+        {
+            AddValidationError(errors, "customerName", "Máximo 120 caracteres.");
+        }
+
+        if (trimmedDeliveryAddress.Length == 0)
+        {
+            AddValidationError(errors, "deliveryAddress", "Es obligatoria.");
+        }
+        else if (trimmedDeliveryAddress.Length > 250)
+        {
+            AddValidationError(errors, "deliveryAddress", "Máximo 250 caracteres.");
+        }
+
+        if (totalAmount <= 0m)
+        {
+            AddValidationError(errors, "totalAmount", "Debe ser mayor que cero.");
+        }
+
+        if (totalAmount % 0.01m != 0m)
+        {
+            AddValidationError(errors, "totalAmount", "Máximo dos decimales.");
+        }
+
+        if (totalAmount > 9_999_999.99m)
+        {
+            AddValidationError(errors, "totalAmount", "No puede superar 9999999.99.");
+        }
+
+        if (errors.Count > 0)
+        {
+            var validationErrors = errors.ToDictionary(
+                item => item.Key,
+                item => item.Value.ToArray());
+            return Result<Order>.Failure(
+                new ValidationError("Los datos del pedido no son válidos.", validationErrors));
+        }
+
+        var order = new Order
         {
             Id = Guid.CreateVersion7(),
-            CustomerName = customerName,
-            DeliveryAddress = deliveryAddress,
+            CustomerName = trimmedCustomerName,
+            DeliveryAddress = trimmedDeliveryAddress,
             TotalAmount = totalAmount,
-            Status = status,
-            DriverId = driverId,
-            CreatedAt = createdAt
+            Status = OrderStatus.Pending,
+            DriverId = null,
+            CreatedAt = createdAt.ToUniversalTime()
         };
+
+        return Result<Order>.Success(order);
+    }
+
+    private static void AddValidationError(
+        IDictionary<string, List<string>> errors,
+        string field,
+        string message)
+    {
+        if (!errors.TryGetValue(field, out var fieldErrors))
+        {
+            fieldErrors = [];
+            errors.Add(field, fieldErrors);
+        }
+
+        fieldErrors.Add(message);
     }
 }

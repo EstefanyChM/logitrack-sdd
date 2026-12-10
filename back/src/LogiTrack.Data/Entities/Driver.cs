@@ -12,9 +12,6 @@ public class Driver
 
     public bool IsActive { get; private set; }
 
-    /// <summary>
-    /// Firma provisional; RN-01 y RN-06 la reemplazan en la Fase 2
-    /// </summary>
     public static Driver Create(string fullName, bool isActive)
     {
         return new Driver

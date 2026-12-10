@@ -61,10 +61,10 @@ Status: approved
 - [x] [BACK] Crear en `LogiTrack.Api` la extensión única `ToActionResult` que traduce `Result`/`Error` a HTTP (Validation→400, NotFound→404, Conflict→409, Forbidden→403; éxito→200/201) con `ProblemDetails` y el campo `code`.
 - [x] [BACK] Configurar `ToActionResult` para volcar `ValidationError` en la extensión `errors` de `ProblemDetails`.
 - [x] [BACK] Crear pruebas de `ValidationError` y de `ToActionResult` que verifican el código y el diccionario `errors`.
-- [ ] [BACK] Implementar RN-01 en `Order.Create`: estado `Pending`, `driverId` nulo y `createdAt` UTC.
-- [ ] [BACK] Crear en `LogiTrack.Data.Tests` pruebas válida y rechazada de RN-01.
-- [ ] [BACK] Implementar RN-06 en `Order.Create(...)`: nombre obligatorio, dirección obligatoria, monto positivo con máximo dos decimales y límite `9999999.99`.
-- [ ] [BACK] Crear en `LogiTrack.Data.Tests` pruebas de entidad para cada rechazo de RN-06.
+- [x] [BACK] Implementar RN-01 en `Order.Create`: estado `Pending`, `driverId` nulo y `createdAt` UTC.
+- [x] [BACK] Crear en `LogiTrack.Data.Tests` pruebas válida y rechazada de RN-01.
+- [x] [BACK] Implementar RN-06 en `Order.Create(...)`: nombre obligatorio, dirección obligatoria, monto positivo con máximo dos decimales y límite `9999999.99`.
+- [x] [BACK] Crear en `LogiTrack.Data.Tests` pruebas de entidad para cada rechazo de RN-06.
 - [ ] [BACK] Configurar los DTOs para validar únicamente forma: bindings, presentes, tipos y GUID válidos.
 - [ ] [BACK] Unificar las respuestas de validación como `ProblemDetails` con código `validation.failed` y `errors` por campo.
 - [ ] [BACK] Crear pruebas inmediatas de validación de forma y del formato único `ProblemDetails`.
