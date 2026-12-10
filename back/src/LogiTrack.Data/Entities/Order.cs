@@ -24,6 +24,27 @@ public class Order
 
     public uint Version { get; private set; }
 
+    public Result AssignDriver(Driver driver)
+    {
+        ArgumentNullException.ThrowIfNull(driver);
+
+        if (Status is not OrderStatus.Pending and not OrderStatus.Assigned)
+        {
+            return Result.Failure(
+                Error.Conflict("order.assign_not_allowed", "El pedido no admite asignación."));
+        }
+
+        if (!driver.IsActive)
+        {
+            return Result.Failure(
+                Error.Conflict("driver.inactive", "El conductor está inactivo."));
+        }
+
+        DriverId = driver.Id;
+        Status = OrderStatus.Assigned;
+        return Result.Success();
+    }
+
     public static Result<Order> Create(
         string customerName,
         string deliveryAddress,

@@ -74,7 +74,7 @@ Status: approved
 
 ## Fase 3: Asignación y RN-02
 
-- [ ] [BACK] Implementar y probar conjuntamente `Order.AssignDriver(Driver)`: acepta `Pending`/`Assigned`, valida `Driver.IsActive`, rechaza estados no asignables y cubre estos casos en `LogiTrack.Data.Tests`.
+- [x] [BACK] Implementar y probar conjuntamente `Order.AssignDriver(Driver)`: acepta `Pending`/`Assigned`, valida `Driver.IsActive`, rechaza estados no asignables y cubre estos casos en `LogiTrack.Data.Tests`.
 - [ ] [BACK] Implementar `IOrderRepository` sin tipos EF ni `IQueryable` fuera de `Data`.
 - [ ] [DB] Implementar `IDriverRepository` sin tipos EF ni `IQueryable` fuera de `Data`.            ← NUEVA
 - [ ] [DB] Implementar `IUnitOfWork` sobre `LogiTrackDbContext`, con una sola confirmación por caso de uso.   ← NUEVA
