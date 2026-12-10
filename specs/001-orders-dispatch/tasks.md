@@ -62,13 +62,13 @@ Status: approved
 - [x] [BACK] Configurar `ToActionResult` para volcar `ValidationError` en la extensión `errors` de `ProblemDetails`.
 - [x] [BACK] Crear pruebas de `ValidationError` y de `ToActionResult` que verifican el código y el diccionario `errors`.
 - [x] [BACK] Implementar RN-01 en `Order.Create`: estado `Pending`, `driverId` nulo y `createdAt` UTC.
-- [x] [BACK] Crear en `LogiTrack.Data.Tests` pruebas válida y rechazada de RN-01.
+- [x] [BACK] Crear en `LogiTrack.Data.Tests` pruebas de RN-01: creación válida y normalización de `createdAt` a UTC.
 - [x] [BACK] Implementar RN-06 en `Order.Create(...)`: nombre obligatorio, dirección obligatoria, monto positivo con máximo dos decimales y límite `9999999.99`.
 - [x] [BACK] Crear en `LogiTrack.Data.Tests` pruebas de entidad para cada rechazo de RN-06.
+- [ ] [BACK] Crear DTOs bajo `Services/Orders/Dtos` e interfaces bajo `Services/Orders/Interfaces`.
 - [ ] [BACK] Configurar los DTOs para validar únicamente forma: bindings, presentes, tipos y GUID válidos.
 - [ ] [BACK] Unificar las respuestas de validación como `ProblemDetails` con código `validation.failed` y `errors` por campo.
 - [ ] [BACK] Crear pruebas inmediatas de validación de forma y del formato único `ProblemDetails`.
-- [ ] [BACK] Crear DTOs bajo `Services/Orders/Dtos` e interfaces bajo `Services/Orders/Interfaces`.
 - [ ] [BACK] Implementar `OrderService.Create` cargando el caso de creación, llamando a `Order.Create`, confirmando una vez y mapeando el DTO.
 - [ ] [BACK] Crear pruebas de `OrderService.Create` para carga/mapeo, resultado válido y una sola llamada a `SaveChangesAsync`.
 
