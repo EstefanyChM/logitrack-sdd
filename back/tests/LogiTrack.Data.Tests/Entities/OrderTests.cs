@@ -142,6 +142,7 @@ public sealed class OrderTests
 
         Assert.Equal("validation.failed", error.Code);
         Assert.Contains(field, error.Errors.Keys);
+        Assert.Single(error.Errors);
     }
 
     private static ValidationError GetValidationError(Result<Order> result)
