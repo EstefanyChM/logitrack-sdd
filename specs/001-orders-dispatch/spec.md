@@ -2,7 +2,7 @@
 id: "001-orders-dispatch"
 status: approved
 owner: "Estefany"
-updated: "2026-12-04"
+updated: "2026-12-09"
 ---
 
 # Feature 001: Gestión de Pedidos y Asignación de Rutas
@@ -46,7 +46,7 @@ updated: "2026-12-04"
 | ID | Regla estricta | Si se incumple |
 |---|---|---|
 | RN-01 | Todo pedido se crea con estado `Pending` y `driverId` nulo | — |
-| RN-02 | Solo se asigna un pedido `Pending` o `Assigned` a un conductor existente y activo. No se puede asignar ni reasignar un pedido `InTransit` o `Delivered` | Pedido inexistente: 404 `order.not_found`. Conductor inexistente: 404 `driver.not_found`. Conductor inactivo: 409 `driver.inactive`. Pedido `InTransit`/`Delivered`: 409 `order.assign_not_allowed` |
+| RN-02 | Solo se asigna un pedido `Pending` o `Assigned` a un conductor existente y activo. No se puede asignar ni reasignar un pedido `InTransit` o `Delivered`. Se evalúa en este orden: pedido existe, conductor existe, estado del pedido, conductor activo. Asignar un pedido al conductor que ya lo tiene es válido (resultado idempotente) | Pedido inexistente: 404 `order.not_found`. Conductor inexistente: 404 `driver.not_found`. Conductor inactivo: 409 `driver.inactive`. Pedido `InTransit`/`Delivered`: 409 `order.assign_not_allowed` |
 | RN-03 | El conductor avanza el estado solo en este orden estricto: `Assigned → InTransit → Delivered`. Cualquier otro salto (incluido repetir el estado actual) se rechaza | Salto inválido: 409 `order.invalid_transition`. Estado desconocido: 400 con `errors` |
 | RN-04 | Ni Angular ni Flutter validan transiciones de negocio; el backend es la fuente de verdad y responde `ProblemDetails` | — |
 | RN-05 | Dos modificaciones simultáneas del mismo pedido no se pisan: la que llega tarde se rechaza | 409 `order.concurrency_conflict` |

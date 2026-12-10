@@ -75,13 +75,17 @@ Status: approved
 ## Fase 3: Asignación y RN-02
 
 - [ ] [BACK] Implementar y probar conjuntamente `Order.AssignDriver(Driver)`: acepta `Pending`/`Assigned`, valida `Driver.IsActive`, rechaza estados no asignables y cubre estos casos en `LogiTrack.Data.Tests`.
+- [ ] [BACK] Implementar `IOrderRepository` sin tipos EF ni `IQueryable` fuera de `Data`.
+- [ ] [DB] Implementar `IDriverRepository` sin tipos EF ni `IQueryable` fuera de `Data`.            ← NUEVA
+- [ ] [DB] Implementar `IUnitOfWork` sobre `LogiTrackDbContext`, con una sola confirmación por caso de uso.   ← NUEVA
+- [ ] [DB] Registrar los repositorios y `IUnitOfWork` en `AddDataLayer(...)`.                       ← NUEVA
+- [ ] [DB] Crear pruebas de integración de los repositorios con el fixture de PostgreSQL: agregar y obtener un pedido, listado con filtros ordenado por `createdAt` descendente, y listado de conductores completo y activo.   ← NUEVA
+- [ ] [BACK] Implementar `OrderService.Assign` cargando pedido y conductor, aplicando la regla y confirmando una vez.
 - [ ] [BACK] Implementar RN-02: rechazar pedido inexistente con `404 order.not_found`.
 - [ ] [BACK] Crear prueba inmediata de servicio para pedido inexistente.
 - [ ] [BACK] Implementar RN-02: rechazar conductor inexistente con `404 driver.not_found`.
 - [ ] [BACK] Crear prueba inmediata de servicio para conductor inexistente.
 - [ ] [BACK] Configurar el servicio para traducir únicamente la ausencia de conductor a `404`; la entidad devuelve `409` por conductor inactivo o estado no asignable.
-- [ ] [BACK] Implementar `IOrderRepository` sin tipos EF ni `IQueryable` fuera de `Data`.
-- [ ] [BACK] Implementar `OrderService.Assign` cargando pedido y conductor, aplicando la regla y confirmando una vez.
 - [ ] [BACK] Crear pruebas de servicio de carga, asignación, mapeo y una sola llamada a `SaveChangesAsync`.
 - [ ] [BACK] Crear `IDriverService` y DTOs de conductor bajo `Services/Drivers/` e implementar `DriversService`.
 - [ ] [BACK] Crear pruebas inmediatas de `DriversService` para listado completo y listado activo.
