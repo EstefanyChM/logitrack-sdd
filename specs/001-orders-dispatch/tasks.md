@@ -56,11 +56,11 @@ Status: approved
 
 ## Fase 2: Contratos comunes y RN-01/RN-06
 
-- [ ] [BACK] Crear `Result`, `Result<T>`, `Error` y `ErrorType` en `LogiTrack.Common`.
-- [ ] [BACK] Crear `ValidationError` en `LogiTrack.Common` con el diccionario campo-mensajes para validaciones.
-- [ ] [BACK] Crear en `LogiTrack.Api` la extensión única `ToActionResult` que traduce `Result`/`Error` a HTTP (Validation→400, NotFound→404, Conflict→409, Forbidden→403; éxito→200/201) con `ProblemDetails` y el campo `code`.
-- [ ] [BACK] Configurar `ToActionResult` para volcar `ValidationError` en la extensión `errors` de `ProblemDetails`.
-- [ ] [BACK] Crear pruebas de `ValidationError` y de `ToActionResult` que verifican el código y el diccionario `errors`.
+- [x] [BACK] Crear `Result`, `Result<T>`, `Error` y `ErrorType` en `LogiTrack.Common`.
+- [x] [BACK] Crear `ValidationError` en `LogiTrack.Common` con el diccionario campo-mensajes para validaciones.
+- [x] [BACK] Crear en `LogiTrack.Api` la extensión única `ToActionResult` que traduce `Result`/`Error` a HTTP (Validation→400, NotFound→404, Conflict→409, Forbidden→403; éxito→200/201) con `ProblemDetails` y el campo `code`.
+- [x] [BACK] Configurar `ToActionResult` para volcar `ValidationError` en la extensión `errors` de `ProblemDetails`.
+- [x] [BACK] Crear pruebas de `ValidationError` y de `ToActionResult` que verifican el código y el diccionario `errors`.
 - [ ] [BACK] Implementar RN-01 en `Order.Create`: estado `Pending`, `driverId` nulo y `createdAt` UTC.
 - [ ] [BACK] Crear en `LogiTrack.Data.Tests` pruebas válida y rechazada de RN-01.
 - [ ] [BACK] Implementar RN-06 en `Order.Create(...)`: nombre obligatorio, dirección obligatoria, monto positivo con máximo dos decimales y límite `9999999.99`.
