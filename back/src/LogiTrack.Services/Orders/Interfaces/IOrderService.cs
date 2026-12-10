@@ -8,4 +8,9 @@ public interface IOrderService
     Task<Result<OrderResponse>> CreateAsync(
         CreateOrderRequest request,
         CancellationToken cancellationToken);
+
+    Task<Result<OrderResponse>> AssignAsync(
+        Guid orderId,
+        AssignDriverRequest request,
+        CancellationToken cancellationToken);
 }

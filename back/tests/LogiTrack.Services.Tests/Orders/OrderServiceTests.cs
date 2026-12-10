@@ -16,13 +16,14 @@ public sealed class OrderServiceTests
     public async Task CreateAsync_WithValidRequest_MapsAndPersistsOrderOnce()
     {
         var orders = Substitute.For<IOrderRepository>();
+        var drivers = Substitute.For<IDriverRepository>();
         var unitOfWork = Substitute.For<IUnitOfWork>();
         orders.AddAsync(Arg.Any<Order>(), Arg.Any<CancellationToken>())
             .Returns(Task.CompletedTask);
         unitOfWork.SaveChangesAsync(Arg.Any<CancellationToken>())
             .Returns(Task.CompletedTask);
 
-        var service = new OrderService(orders, unitOfWork, new FixedTimeProvider(FixedUtcNow));
+        var service = new OrderService(orders, drivers, unitOfWork, new FixedTimeProvider(FixedUtcNow));
         var result = await service.CreateAsync(
             new CreateOrderRequest("  Carlos Quispe  ", "  Av. Central 123  ", 125.50m),
             CancellationToken.None);
@@ -54,8 +55,9 @@ public sealed class OrderServiceTests
     public async Task CreateAsync_WithInvalidRequest_ReturnsValidationErrorWithoutPersistence()
     {
         var orders = Substitute.For<IOrderRepository>();
+        var drivers = Substitute.For<IDriverRepository>();
         var unitOfWork = Substitute.For<IUnitOfWork>();
-        var service = new OrderService(orders, unitOfWork, new FixedTimeProvider(FixedUtcNow));
+        var service = new OrderService(orders, drivers, unitOfWork, new FixedTimeProvider(FixedUtcNow));
 
         var result = await service.CreateAsync(
             new CreateOrderRequest("", "Av. Central 123", 125.50m),
@@ -74,6 +76,7 @@ public sealed class OrderServiceTests
     public async Task CreateAsync_ForwardsCancellationTokenToPersistence()
     {
         var orders = Substitute.For<IOrderRepository>();
+        var drivers = Substitute.For<IDriverRepository>();
         var unitOfWork = Substitute.For<IUnitOfWork>();
         orders.AddAsync(Arg.Any<Order>(), Arg.Any<CancellationToken>())
             .Returns(Task.CompletedTask);
@@ -82,7 +85,7 @@ public sealed class OrderServiceTests
 
         using var cancellationSource = new CancellationTokenSource();
         var cancellationToken = cancellationSource.Token;
-        var service = new OrderService(orders, unitOfWork, new FixedTimeProvider(FixedUtcNow));
+        var service = new OrderService(orders, drivers, unitOfWork, new FixedTimeProvider(FixedUtcNow));
 
         var result = await service.CreateAsync(
             new CreateOrderRequest("Carlos Quispe", "Av. Central 123", 125.50m),
