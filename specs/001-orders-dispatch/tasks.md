@@ -150,9 +150,9 @@ Status: approved
 - [x] [BACK] Crear pruebas HTTP inmediatas de asignación y los errores de RN-02.
 - [x] [BACK] Crear `PATCH /api/v1/orders/{id}/status` con autorización `Driver`.
 - [x] [BACK] Crear pruebas HTTP inmediatas de avances válidos e inválidos.
-- [ ] [BACK] Crear prueba HTTP inmediata de `PATCH` sobre pedido ajeno (`404 order.not_found`).
-- [ ] [BACK] Crear `GET /api/v1/drivers?active={opcional}` con autorización `Operator`.
-- [ ] [BACK] Crear prueba HTTP inmediata del listado de conductores activos.
+- [x] [BACK] Crear prueba HTTP inmediata de `PATCH` sobre pedido ajeno (`404 order.not_found`).
+- [x] [BACK] Crear `GET /api/v1/drivers?active={opcional}` con autorización `Operator`.
+- [x] [BACK] Crear prueba HTTP inmediata del listado de conductores activos.
 - [ ] [BACK] Crear pruebas inmediatas del mapeo a `200`, `201`, `400`, `404` y `409`.
 - [ ] [BACK] Crear pruebas de integración de autenticación y autorización para los cinco endpoints.
 

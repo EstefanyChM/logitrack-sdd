@@ -451,6 +451,31 @@ public sealed class OrdersHttpTests(PostgreSqlFixture fixture)
     }
 
     [Fact]
+    public async Task DriverCannotChangeAnotherDriversOrderAndOrderRemainsUnchanged()
+    {
+        await fixture.ClearDataAsync();
+        var owner = Driver.Create("Conductor propietario", true);
+        var otherDriver = Driver.Create("Otro conductor", true);
+        var order = CreateOrder("Pedido asignado", owner);
+        await PersistAsync([owner, otherDriver], [order]);
+        using var factory = CreateFactory();
+        using var client = factory.CreateClient();
+        Authenticate(client, UserRoles.Driver, otherDriver.Id);
+
+        using var response = await client.PatchAsJsonAsync(
+            $"{OrdersEndpoint}/{order.Id}/status",
+            new { newStatus = "InTransit" });
+
+        await AssertProblemAsync(response, HttpStatusCode.NotFound, "order.not_found");
+
+        await using var dbContext = fixture.CreateDbContext();
+        var persistedOrder = await dbContext.Orders.FindAsync(order.Id);
+        Assert.NotNull(persistedOrder);
+        Assert.Equal(OrderStatus.Assigned, persistedOrder.Status);
+        Assert.Equal(owner.Id, persistedOrder.DriverId);
+    }
+
+    [Fact]
     public async Task OperatorCanFilterOrdersByStatus()
     {
         await fixture.ClearDataAsync();
