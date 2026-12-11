@@ -43,4 +43,15 @@ public sealed class OrdersController(IOrderService orderService) : ControllerBas
         var result = await orderService.AssignAsync(id, request, cancellationToken);
         return result.ToActionResult();
     }
+
+    [HttpPatch("{id}/status")]
+    [Authorize(Policy = ApiAuthorizationPolicies.Driver)]
+    public async Task<IActionResult> ChangeStatus(
+        Guid id,
+        [FromBody] ChangeOrderStatusRequest request,
+        CancellationToken cancellationToken)
+    {
+        var result = await orderService.ChangeStatusAsync(id, request, cancellationToken);
+        return result.ToActionResult();
+    }
 }

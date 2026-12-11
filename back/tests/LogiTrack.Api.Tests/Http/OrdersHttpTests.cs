@@ -284,6 +284,173 @@ public sealed class OrdersHttpTests(PostgreSqlFixture fixture)
     }
 
     [Fact]
+    public async Task DriverAdvancesAssignedOrderToInTransitAndPersistsStatus()
+    {
+        await fixture.ClearDataAsync();
+        var driver = Driver.Create("Conductor", true);
+        var order = CreateOrder("Pedido asignado", driver);
+        await PersistAsync([driver], [order]);
+        using var factory = CreateFactory();
+        using var client = factory.CreateClient();
+        Authenticate(client, UserRoles.Driver, driver.Id);
+
+        using var response = await client.PatchAsJsonAsync(
+            $"{OrdersEndpoint}/{order.Id}/status",
+            new { newStatus = "InTransit" });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        using var body = await JsonDocument.ParseAsync(
+            await response.Content.ReadAsStreamAsync());
+        Assert.Equal(order.Id, body.RootElement.GetProperty("id").GetGuid());
+        Assert.Equal("InTransit", body.RootElement.GetProperty("status").GetString());
+        Assert.Equal(driver.Id, body.RootElement.GetProperty("driverId").GetGuid());
+
+        await using var dbContext = fixture.CreateDbContext();
+        var persistedOrder = await dbContext.Orders.FindAsync(order.Id);
+        Assert.NotNull(persistedOrder);
+        Assert.Equal(OrderStatus.InTransit, persistedOrder.Status);
+    }
+
+    [Fact]
+    public async Task DriverAdvancesInTransitOrderToDeliveredAndPersistsStatus()
+    {
+        await fixture.ClearDataAsync();
+        var driver = Driver.Create("Conductor", true);
+        var order = CreateOrder("Pedido en tránsito", driver);
+        Assert.True(order.StartDelivery().IsSuccess);
+        await PersistAsync([driver], [order]);
+        using var factory = CreateFactory();
+        using var client = factory.CreateClient();
+        Authenticate(client, UserRoles.Driver, driver.Id);
+
+        using var response = await client.PatchAsJsonAsync(
+            $"{OrdersEndpoint}/{order.Id}/status",
+            new { newStatus = "Delivered" });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        using var body = await JsonDocument.ParseAsync(
+            await response.Content.ReadAsStreamAsync());
+        Assert.Equal(order.Id, body.RootElement.GetProperty("id").GetGuid());
+        Assert.Equal("Delivered", body.RootElement.GetProperty("status").GetString());
+        Assert.Equal(driver.Id, body.RootElement.GetProperty("driverId").GetGuid());
+
+        await using var dbContext = fixture.CreateDbContext();
+        var persistedOrder = await dbContext.Orders.FindAsync(order.Id);
+        Assert.NotNull(persistedOrder);
+        Assert.Equal(OrderStatus.Delivered, persistedOrder.Status);
+    }
+
+    [Fact]
+    public async Task DriverCannotAdvancePendingOrder()
+    {
+        await fixture.ClearDataAsync();
+        var order = CreateOrder("Pedido pendiente");
+        await PersistAsync([], [order]);
+        using var factory = CreateFactory();
+        using var client = factory.CreateClient();
+        Authenticate(client, UserRoles.Driver, Guid.NewGuid());
+
+        using var response = await client.PatchAsJsonAsync(
+            $"{OrdersEndpoint}/{order.Id}/status",
+            new { newStatus = "InTransit" });
+
+        await AssertProblemAsync(response, HttpStatusCode.NotFound, "order.not_found");
+    }
+
+    [Fact]
+    public async Task DriverCannotAdvanceDeliveredOrderToAnotherState()
+    {
+        await fixture.ClearDataAsync();
+        var driver = Driver.Create("Conductor", true);
+        var order = CreateOrder("Pedido entregado", driver);
+        Assert.True(order.StartDelivery().IsSuccess);
+        Assert.True(order.MarkAsDelivered().IsSuccess);
+        await PersistAsync([driver], [order]);
+        using var factory = CreateFactory();
+        using var client = factory.CreateClient();
+        Authenticate(client, UserRoles.Driver, driver.Id);
+
+        using var response = await client.PatchAsJsonAsync(
+            $"{OrdersEndpoint}/{order.Id}/status",
+            new { newStatus = "InTransit" });
+
+        await AssertProblemAsync(
+            response,
+            HttpStatusCode.Conflict,
+            "order.invalid_transition");
+    }
+
+    [Theory]
+    [InlineData("{\"newStatus\":\"foo\"}", "newStatus")]
+    [InlineData("{\"newStatus\":7}", "newStatus")]
+    [InlineData("{\"newStatus\":\"Pending,Assigned\"}", "newStatus")]
+    [InlineData("{}", "newStatus")]
+    public async Task InvalidStatusRequestReturnsValidationProblem(
+        string json,
+        string errorField)
+    {
+        await fixture.ClearDataAsync();
+        using var factory = CreateFactory();
+        using var client = factory.CreateClient();
+        Authenticate(client, UserRoles.Driver, Guid.NewGuid());
+        using var content = new StringContent(json, Encoding.UTF8, "application/json");
+
+        using var response = await client.PatchAsync(
+            $"{OrdersEndpoint}/{Guid.NewGuid()}/status",
+            content);
+
+        using var problem = await AssertValidationProblemAsync(response);
+        Assert.True(problem.RootElement.GetProperty("errors").TryGetProperty(
+            errorField,
+            out _));
+    }
+
+    [Fact]
+    public async Task InvalidOrderIdReturnsValidationProblem()
+    {
+        await fixture.ClearDataAsync();
+        using var factory = CreateFactory();
+        using var client = factory.CreateClient();
+        Authenticate(client, UserRoles.Driver, Guid.NewGuid());
+
+        using var response = await client.PatchAsJsonAsync(
+            $"{OrdersEndpoint}/not-a-guid/status",
+            new { newStatus = "InTransit" });
+
+        using var problem = await AssertValidationProblemAsync(response);
+        Assert.True(problem.RootElement.GetProperty("errors").TryGetProperty("id", out _));
+    }
+
+    [Fact]
+    public async Task OperatorCannotChangeOrderStatus()
+    {
+        await fixture.ClearDataAsync();
+        using var factory = CreateFactory();
+        using var client = factory.CreateClient();
+        Authenticate(client, UserRoles.Operator);
+
+        using var response = await client.PatchAsJsonAsync(
+            $"{OrdersEndpoint}/{Guid.NewGuid()}/status",
+            new { newStatus = "InTransit" });
+
+        await AssertProblemAsync(response, HttpStatusCode.Forbidden, "auth.forbidden");
+    }
+
+    [Fact]
+    public async Task ChangingOrderStatusWithoutTokenReturnsUnauthorizedProblem()
+    {
+        await fixture.ClearDataAsync();
+        using var factory = CreateFactory();
+        using var client = factory.CreateClient();
+
+        using var response = await client.PatchAsJsonAsync(
+            $"{OrdersEndpoint}/{Guid.NewGuid()}/status",
+            new { newStatus = "InTransit" });
+
+        await AssertProblemAsync(response, HttpStatusCode.Unauthorized, "auth.unauthorized");
+    }
+
+    [Fact]
     public async Task OperatorCanFilterOrdersByStatus()
     {
         await fixture.ClearDataAsync();
