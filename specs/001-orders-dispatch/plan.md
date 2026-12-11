@@ -79,6 +79,7 @@ Los servicios y DTOs de conductores se agrupan bajo `Services/Drivers/`.
 - El error inesperado quedará bajo el middleware global sin exponer detalles internos.
 - Logging: `ILogger` con el formato JSON de consola integrado, sin paquetes adicionales. El control es que el código no registre headers, cuerpos, claims ni valores sensibles.
 - `Order.Create` acumula todos los errores de campo en un único `ValidationError`, con claves en camelCase (`customerName`, `deliveryAddress`, `totalAmount`) y mensajes en español. "Obligatorio" significa no nulo y no solo espacios; los textos se guardan recortados. `createdAt` se normaliza a UTC.
+- El listado de pedidos decide primero la identidad (`Operator` sin restricción; `Driver` siempre limitado a su `driverId`; `driverId` ausente o inválido en el token, rol desconocido o filtro ajeno dan `403`) y después valida `status`.
 
 ### 2.4 Pruebas backend
 
