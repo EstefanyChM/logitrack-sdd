@@ -112,8 +112,8 @@ Status: approved
 
 ## Fase 5: Recursos, autorización y RN-07
 
-- [ ] [BACK] Implementar el listado con filtro opcional por `status` y `driverId`, ordenado por `createdAt` descendente.
-- [ ] [BACK] Crear pruebas de listado sin paginación y con el orden requerido.
+- [x] [BACK] Implementar el listado con filtro opcional por `status` y `driverId`, ordenado por `createdAt` descendente.
+- [x] [BACK] Crear pruebas de listado sin paginación y con el orden requerido.
 - [ ] [BACK] Implementar `OrderService.List` aplicando filtros, usando `ICurrentUser` para `Driver` y delegando el filtrado al repositorio.
 - [ ] [BACK] Crear pruebas de `OrderService.List` para filtros, uso del claim de conductor y mapeo de resultados.
 - [ ] [BACK] Implementar RN-07: `Driver` usa el `driverId` del claim si no recibe filtro explícito.
@@ -124,8 +124,7 @@ Status: approved
 - [ ] [BACK] Crear prueba inmediata de filtro ajeno de `Driver`.
 - [ ] [BACK] Implementar RN-07: un token `Driver` sin `driverId` válido se rechaza con `403 auth.forbidden` y nunca equivale a "sin filtro".
 - [ ] [BACK] Crear prueba inmediata de que un token `Driver` sin `driverId` válido recibe `403 auth.forbidden` y ningún pedido.
-- [ ] [BACK] Implementar RN-07: `PATCH` sobre pedido ajeno devuelve `404 order.not_found`.
-- [ ] [BACK] Crear prueba inmediata de integración para `PATCH` ajeno.
+- [x] [BACK] Implementar RN-07: `PATCH` sobre pedido ajeno devuelve `404 order.not_found`.
 
 ## Fase 6: API HTTP, errores y seguridad
 
@@ -140,6 +139,7 @@ Status: approved
 - [ ] [BACK] Crear pruebas HTTP inmediatas de asignación y los errores de RN-02.
 - [ ] [BACK] Crear `PATCH /api/v1/orders/{id}/status` con autorización `Driver`.
 - [ ] [BACK] Crear pruebas HTTP inmediatas de avances válidos e inválidos.
+- [ ] [BACK] Crear prueba HTTP inmediata de `PATCH` sobre pedido ajeno (`404 order.not_found`).
 - [ ] [BACK] Crear `GET /api/v1/drivers?active={opcional}` con autorización `Operator`.
 - [ ] [BACK] Crear prueba HTTP inmediata del listado de conductores activos.
 - [ ] [BACK] Configurar CORS mediante una lista de orígenes permitidos desde configuración y prohibir `AllowAnyOrigin`.
