@@ -128,25 +128,9 @@ Status: approved
 
 ## Fase 6: API HTTP, errores y seguridad
 
-- [ ] [BACK] Crear `POST /api/v1/orders` con autorización `Operator` y respuesta `201` con `Location`.
-- [ ] [BACK] Crear prueba HTTP inmediata de creación válida con `Pending` y `driverId` nulo.
-- [ ] [BACK] Crear `GET /api/v1/orders` con filtros opcionales `status` y `driverId`.
-- [ ] [BACK] Crear pruebas HTTP inmediatas de filtros válidos, `400 validation.failed` y `403 auth.forbidden`.
-- [ ] [BACK] Definir `Testcontainers` como requisito con Docker disponible para ejecutar `LogiTrack.Api.Tests`.
-- [ ] [BACK] Crear en `LogiTrack.Api.Tests` una prueba con Testcontainers que verifica el orden `createdAt` descendente.
-- [ ] [BACK] Crear en `LogiTrack.Api.Tests` una prueba de concurrencia `xmin` con dos `DbContext` que modifica el mismo pedido y verifica `409 order.concurrency_conflict`.
-- [ ] [BACK] Crear `PUT /api/v1/orders/{id}/assign` con autorización `Operator`.
-- [ ] [BACK] Crear pruebas HTTP inmediatas de asignación y los errores de RN-02.
-- [ ] [BACK] Crear `PATCH /api/v1/orders/{id}/status` con autorización `Driver`.
-- [ ] [BACK] Crear pruebas HTTP inmediatas de avances válidos e inválidos.
-- [ ] [BACK] Crear prueba HTTP inmediata de `PATCH` sobre pedido ajeno (`404 order.not_found`).
-- [ ] [BACK] Crear `GET /api/v1/drivers?active={opcional}` con autorización `Operator`.
-- [ ] [BACK] Crear prueba HTTP inmediata del listado de conductores activos.
-- [ ] [BACK] Configurar CORS mediante una lista de orígenes permitidos desde configuración y prohibir `AllowAnyOrigin`.
-- [ ] [BACK] Crear pruebas inmediatas de CORS para un origen permitido y otro rechazado.
-- [ ] [BACK] Crear pruebas inmediatas del mapeo a `200`, `201`, `400`, `404` y `409`.
-- [ ] [BACK] Implementar middleware global RFC 9457 sin exponer stack traces.
-- [ ] [BACK] Crear prueba HTTP inmediata del middleware ante una excepción inesperada.
+- [x] [BACK] Definir `Testcontainers` como requisito con Docker disponible para ejecutar `LogiTrack.Api.Tests`.
+- [x] [BACK] Crear en `LogiTrack.Api.Tests` una prueba con Testcontainers que verifica el orden `createdAt` descendente.
+- [x] [BACK] Crear en `LogiTrack.Api.Tests` una prueba de concurrencia `xmin` con dos `DbContext` que modifica el mismo pedido y verifica `409 order.concurrency_conflict`.
 - [ ] [BACK] Configurar JWT Bearer y autorización por políticas sin secretos en el repositorio.
 - [ ] [BACK] Crear un helper de pruebas que genere tokens JWT automáticamente con claims `role` y `driverId`.
 - [ ] [BACK] Documentar `dotnet user-jwts` como verificación manual de desarrollo y dejarlo fuera de las pruebas automáticas.
@@ -154,6 +138,22 @@ Status: approved
 - [ ] [BACK] Crear prueba inmediata de que `401` devuelve `ProblemDetails` con código `auth.unauthorized`.
 - [ ] [BACK] Crear prueba con token del helper de pruebas con claim `role=Operator` de que autoriza la policy de `Operator`.
 - [ ] [BACK] Crear prueba con token del helper de pruebas con `role=Driver` y `driverId=<GUID fijo>` de que autoriza la policy de `Driver`.
+- [ ] [BACK] Implementar middleware global RFC 9457 sin exponer stack traces.
+- [ ] [BACK] Crear prueba HTTP inmediata del middleware ante una excepción inesperada.
+- [ ] [BACK] Configurar CORS mediante una lista de orígenes permitidos desde configuración y prohibir `AllowAnyOrigin`.
+- [ ] [BACK] Crear pruebas inmediatas de CORS para un origen permitido y otro rechazado.
+- [ ] [BACK] Crear `POST /api/v1/orders` con autorización `Operator` y respuesta `201` con `Location`.
+- [ ] [BACK] Crear prueba HTTP inmediata de creación válida con `Pending` y `driverId` nulo.
+- [ ] [BACK] Crear `GET /api/v1/orders` con filtros opcionales `status` y `driverId`.
+- [ ] [BACK] Crear pruebas HTTP inmediatas de filtros válidos, `400 validation.failed` y `403 auth.forbidden`.
+- [ ] [BACK] Crear `PUT /api/v1/orders/{id}/assign` con autorización `Operator`.
+- [ ] [BACK] Crear pruebas HTTP inmediatas de asignación y los errores de RN-02.
+- [ ] [BACK] Crear `PATCH /api/v1/orders/{id}/status` con autorización `Driver`.
+- [ ] [BACK] Crear pruebas HTTP inmediatas de avances válidos e inválidos.
+- [ ] [BACK] Crear prueba HTTP inmediata de `PATCH` sobre pedido ajeno (`404 order.not_found`).
+- [ ] [BACK] Crear `GET /api/v1/drivers?active={opcional}` con autorización `Operator`.
+- [ ] [BACK] Crear prueba HTTP inmediata del listado de conductores activos.
+- [ ] [BACK] Crear pruebas inmediatas del mapeo a `200`, `201`, `400`, `404` y `409`.
 - [ ] [BACK] Crear pruebas de integración de autenticación y autorización para los cinco endpoints.
 
 ## Fase 7: Angular Feature Orders
