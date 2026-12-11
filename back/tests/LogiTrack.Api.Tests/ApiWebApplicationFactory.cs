@@ -25,18 +25,19 @@ public sealed class ApiWebApplicationFactory : WebApplicationFactory<Program>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment(_environment);
+        builder.ConfigureAppConfiguration((_, configuration) =>
+        {
+            var settings = TestJwtTokenFactory.AuthenticationConfiguration();
+            if (_connectionString is not null)
+            {
+                settings["ConnectionStrings:LogiTrack"] = _connectionString;
+            }
+
+            configuration.AddInMemoryCollection(settings);
+        });
         builder.ConfigureServices(services =>
             services
                 .AddControllers()
                 .AddApplicationPart(typeof(ModelValidationTestController).Assembly));
-
-        if (_connectionString is not null)
-        {
-            builder.ConfigureAppConfiguration((_, configuration) =>
-                configuration.AddInMemoryCollection(new Dictionary<string, string?>
-                {
-                    ["ConnectionStrings:LogiTrack"] = _connectionString
-                }));
-        }
     }
 }

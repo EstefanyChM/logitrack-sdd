@@ -131,13 +131,13 @@ Status: approved
 - [x] [BACK] Definir `Testcontainers` como requisito con Docker disponible para ejecutar `LogiTrack.Api.Tests`.
 - [x] [BACK] Crear en `LogiTrack.Api.Tests` una prueba con Testcontainers que verifica el orden `createdAt` descendente.
 - [x] [BACK] Crear en `LogiTrack.Api.Tests` una prueba de concurrencia `xmin` con dos `DbContext` que modifica el mismo pedido y verifica `409 order.concurrency_conflict`.
-- [ ] [BACK] Configurar JWT Bearer y autorización por políticas sin secretos en el repositorio.
-- [ ] [BACK] Crear un helper de pruebas que genere tokens JWT automáticamente con claims `role` y `driverId`.
-- [ ] [BACK] Documentar `dotnet user-jwts` como verificación manual de desarrollo y dejarlo fuera de las pruebas automáticas.
-- [ ] [BACK] Crear prueba inmediata de que `403` devuelve `ProblemDetails` con código `auth.forbidden`.
-- [ ] [BACK] Crear prueba inmediata de que `401` devuelve `ProblemDetails` con código `auth.unauthorized`.
-- [ ] [BACK] Crear prueba con token del helper de pruebas con claim `role=Operator` de que autoriza la policy de `Operator`.
-- [ ] [BACK] Crear prueba con token del helper de pruebas con `role=Driver` y `driverId=<GUID fijo>` de que autoriza la policy de `Driver`.
+- [x] [BACK] Configurar JWT Bearer y autorización por políticas sin secretos en el repositorio.
+- [x] [BACK] Crear un helper de pruebas que genere tokens JWT automáticamente con claims `role` y `driverId`.
+- [x] [BACK] Documentar `dotnet user-jwts` como verificación manual de desarrollo y dejarlo fuera de las pruebas automáticas.
+- [x] [BACK] Crear prueba inmediata de que `403` devuelve `ProblemDetails` con código `auth.forbidden`.
+- [x] [BACK] Crear prueba inmediata de que `401` devuelve `ProblemDetails` con código `auth.unauthorized`.
+- [x] [BACK] Crear prueba con token del helper de pruebas con claim `role=Operator` de que autoriza la policy de `Operator`.
+- [x] [BACK] Crear prueba con token del helper de pruebas con `role=Driver` y `driverId=<GUID fijo>` de que autoriza la policy de `Driver`.
 - [ ] [BACK] Implementar middleware global RFC 9457 sin exponer stack traces.
 - [ ] [BACK] Crear prueba HTTP inmediata del middleware ante una excepción inesperada.
 - [ ] [BACK] Configurar CORS mediante una lista de orígenes permitidos desde configuración y prohibir `AllowAnyOrigin`.
