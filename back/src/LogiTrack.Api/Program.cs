@@ -1,10 +1,15 @@
 using System.Text.Json.Serialization;
 using LogiTrack.Api.Authorization;
 using LogiTrack.Api.Http;
+using LogiTrack.Api.Middleware;
 using LogiTrack.Api.Validation;
 using LogiTrack.Data;
 using LogiTrack.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Cors.Infrastructure;
+using Microsoft.Extensions.Options;
+
+const string CorsPolicyName = "AllowedOrigins";
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,6 +19,29 @@ builder.Logging.AddJsonConsole();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<LogiTrack.Services.ICurrentUser, LogiTrack.Api.CurrentUser>();
 builder.Services.AddDataLayer(builder.Configuration);
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
+builder.Services.AddCors(options =>
+    options.AddPolicy(CorsPolicyName, policy =>
+    {
+        var allowedOrigins = builder.Configuration
+            .GetSection("Cors:AllowedOrigins")
+            .GetChildren()
+            .Select(section => section.Value)
+            .OfType<string>()
+            .Where(origin => origin.Length > 0)
+            .ToArray();
+        if (allowedOrigins.Contains("*", StringComparer.Ordinal))
+        {
+            throw new InvalidOperationException(
+                "Cors:AllowedOrigins cannot contain '*'; configure explicit origins.");
+        }
+
+        policy
+            .WithOrigins(allowedOrigins)
+            .WithMethods("GET", "POST", "PUT", "PATCH")
+            .WithHeaders("Authorization", "Content-Type");
+    }));
 builder.Services
     .AddAuthentication()
     .AddJwtBearer(options =>
@@ -59,7 +87,10 @@ builder.Services
         options.InvalidModelStateResponseFactory = ModelStateValidationResponseFactory.Create);
 
 var app = builder.Build();
+_ = app.Services.GetRequiredService<IOptions<CorsOptions>>().Value;
 
+app.UseExceptionHandler();
+app.UseCors(CorsPolicyName);
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapGet("/", () => "Hello World!");

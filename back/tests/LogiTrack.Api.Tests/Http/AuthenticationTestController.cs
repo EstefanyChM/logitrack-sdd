@@ -24,4 +24,8 @@ public sealed class AuthenticationTestController(ICurrentUser currentUser) : Con
         role = currentUser.Role,
         driverId = currentUser.DriverId
     });
+
+    [Authorize]
+    [HttpGet("throw")]
+    public IActionResult Throw() => throw new InvalidOperationException("detalle secreto");
 }

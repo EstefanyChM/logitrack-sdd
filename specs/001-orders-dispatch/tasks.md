@@ -138,10 +138,10 @@ Status: approved
 - [x] [BACK] Crear prueba inmediata de que `401` devuelve `ProblemDetails` con código `auth.unauthorized`.
 - [x] [BACK] Crear prueba con token del helper de pruebas con claim `role=Operator` de que autoriza la policy de `Operator`.
 - [x] [BACK] Crear prueba con token del helper de pruebas con `role=Driver` y `driverId=<GUID fijo>` de que autoriza la policy de `Driver`.
-- [ ] [BACK] Implementar middleware global RFC 9457 sin exponer stack traces.
-- [ ] [BACK] Crear prueba HTTP inmediata del middleware ante una excepción inesperada.
-- [ ] [BACK] Configurar CORS mediante una lista de orígenes permitidos desde configuración y prohibir `AllowAnyOrigin`.
-- [ ] [BACK] Crear pruebas inmediatas de CORS para un origen permitido y otro rechazado.
+- [x] [BACK] Implementar middleware global RFC 9457 sin exponer stack traces.
+- [x] [BACK] Crear prueba HTTP inmediata del middleware ante una excepción inesperada.
+- [x] [BACK] Configurar CORS mediante una lista de orígenes permitidos desde configuración y prohibir `AllowAnyOrigin`.
+- [x] [BACK] Crear pruebas inmediatas de CORS para un origen permitido y otro rechazado.
 - [ ] [BACK] Crear `POST /api/v1/orders` con autorización `Operator` y respuesta `201` con `Location`.
 - [ ] [BACK] Crear prueba HTTP inmediata de creación válida con `Pending` y `driverId` nulo.
 - [ ] [BACK] Crear `GET /api/v1/orders` con filtros opcionales `status` y `driverId`.
