@@ -146,8 +146,8 @@ Status: approved
 - [x] [BACK] Crear prueba HTTP inmediata de creación válida con `Pending` y `driverId` nulo.
 - [x] [BACK] Crear `GET /api/v1/orders` con filtros opcionales `status` y `driverId`.
 - [x] [BACK] Crear pruebas HTTP inmediatas de filtros válidos, `400 validation.failed` y `403 auth.forbidden`.
-- [ ] [BACK] Crear `PUT /api/v1/orders/{id}/assign` con autorización `Operator`.
-- [ ] [BACK] Crear pruebas HTTP inmediatas de asignación y los errores de RN-02.
+- [x] [BACK] Crear `PUT /api/v1/orders/{id}/assign` con autorización `Operator`.
+- [x] [BACK] Crear pruebas HTTP inmediatas de asignación y los errores de RN-02.
 - [ ] [BACK] Crear `PATCH /api/v1/orders/{id}/status` con autorización `Driver`.
 - [ ] [BACK] Crear pruebas HTTP inmediatas de avances válidos e inválidos.
 - [ ] [BACK] Crear prueba HTTP inmediata de `PATCH` sobre pedido ajeno (`404 order.not_found`).

@@ -32,4 +32,15 @@ public sealed class OrdersController(IOrderService orderService) : ControllerBas
         var result = await orderService.ListAsync(status, driverId, cancellationToken);
         return result.ToActionResult();
     }
+
+    [HttpPut("{id}/assign")]
+    [Authorize(Policy = ApiAuthorizationPolicies.Operator)]
+    public async Task<IActionResult> Assign(
+        Guid id,
+        [FromBody] AssignDriverRequest request,
+        CancellationToken cancellationToken)
+    {
+        var result = await orderService.AssignAsync(id, request, cancellationToken);
+        return result.ToActionResult();
+    }
 }

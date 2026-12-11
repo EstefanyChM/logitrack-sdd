@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Text;
 using System.Text.Json;
 using LogiTrack.Data.Entities;
 using LogiTrack.Services;
@@ -89,6 +90,197 @@ public sealed class OrdersHttpTests(PostgreSqlFixture fixture)
         });
 
         await AssertProblemAsync(response, HttpStatusCode.Forbidden, "auth.forbidden");
+    }
+
+    [Fact]
+    public async Task OperatorAssignsActiveDriverToPendingOrderAndPersistsAssignment()
+    {
+        await fixture.ClearDataAsync();
+        var driver = Driver.Create("Conductor activo", true);
+        var order = CreateOrder("Pedido pendiente");
+        await PersistAsync([driver], [order]);
+        using var factory = CreateFactory();
+        using var client = factory.CreateClient();
+        Authenticate(client, UserRoles.Operator);
+
+        using var response = await client.PutAsJsonAsync(
+            $"{OrdersEndpoint}/{order.Id}/assign",
+            new { driverId = driver.Id });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        using var body = await JsonDocument.ParseAsync(
+            await response.Content.ReadAsStreamAsync());
+        Assert.Equal(order.Id, body.RootElement.GetProperty("id").GetGuid());
+        Assert.Equal("Assigned", body.RootElement.GetProperty("status").GetString());
+        Assert.Equal(driver.Id, body.RootElement.GetProperty("driverId").GetGuid());
+
+        await using var dbContext = fixture.CreateDbContext();
+        var persistedOrder = await dbContext.Orders.FindAsync(order.Id);
+        Assert.NotNull(persistedOrder);
+        Assert.Equal(OrderStatus.Assigned, persistedOrder.Status);
+        Assert.Equal(driver.Id, persistedOrder.DriverId);
+    }
+
+    [Fact]
+    public async Task OperatorReassignsActiveDriverToAssignedOrder()
+    {
+        await fixture.ClearDataAsync();
+        var previousDriver = Driver.Create("Conductor anterior", true);
+        var newDriver = Driver.Create("Conductor nuevo", true);
+        var order = CreateOrder("Pedido asignado", previousDriver);
+        await PersistAsync([previousDriver, newDriver], [order]);
+        using var factory = CreateFactory();
+        using var client = factory.CreateClient();
+        Authenticate(client, UserRoles.Operator);
+
+        using var response = await client.PutAsJsonAsync(
+            $"{OrdersEndpoint}/{order.Id}/assign",
+            new { driverId = newDriver.Id });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        using var body = await JsonDocument.ParseAsync(
+            await response.Content.ReadAsStreamAsync());
+        Assert.Equal("Assigned", body.RootElement.GetProperty("status").GetString());
+        Assert.Equal(newDriver.Id, body.RootElement.GetProperty("driverId").GetGuid());
+
+        await using var dbContext = fixture.CreateDbContext();
+        var persistedOrder = await dbContext.Orders.FindAsync(order.Id);
+        Assert.NotNull(persistedOrder);
+        Assert.Equal(newDriver.Id, persistedOrder.DriverId);
+    }
+
+    [Fact]
+    public async Task AssigningMissingOrderReturnsNotFoundProblem()
+    {
+        await fixture.ClearDataAsync();
+        using var factory = CreateFactory();
+        using var client = factory.CreateClient();
+        Authenticate(client, UserRoles.Operator);
+
+        using var response = await client.PutAsJsonAsync(
+            $"{OrdersEndpoint}/{Guid.NewGuid()}/assign",
+            new { driverId = Guid.NewGuid() });
+
+        await AssertProblemAsync(response, HttpStatusCode.NotFound, "order.not_found");
+    }
+
+    [Fact]
+    public async Task AssigningMissingDriverReturnsNotFoundProblem()
+    {
+        await fixture.ClearDataAsync();
+        var order = CreateOrder("Pedido pendiente");
+        await PersistAsync([], [order]);
+        using var factory = CreateFactory();
+        using var client = factory.CreateClient();
+        Authenticate(client, UserRoles.Operator);
+
+        using var response = await client.PutAsJsonAsync(
+            $"{OrdersEndpoint}/{order.Id}/assign",
+            new { driverId = Guid.NewGuid() });
+
+        await AssertProblemAsync(response, HttpStatusCode.NotFound, "driver.not_found");
+    }
+
+    [Fact]
+    public async Task AssigningInactiveDriverReturnsConflictProblem()
+    {
+        await fixture.ClearDataAsync();
+        var inactiveDriver = Driver.Create("Conductor inactivo", false);
+        var order = CreateOrder("Pedido pendiente");
+        await PersistAsync([inactiveDriver], [order]);
+        using var factory = CreateFactory();
+        using var client = factory.CreateClient();
+        Authenticate(client, UserRoles.Operator);
+
+        using var response = await client.PutAsJsonAsync(
+            $"{OrdersEndpoint}/{order.Id}/assign",
+            new { driverId = inactiveDriver.Id });
+
+        await AssertProblemAsync(response, HttpStatusCode.Conflict, "driver.inactive");
+    }
+
+    [Theory]
+    [InlineData(OrderStatus.InTransit)]
+    [InlineData(OrderStatus.Delivered)]
+    public async Task AssigningOrderInNonAssignableStateReturnsConflictProblem(
+        OrderStatus status)
+    {
+        await fixture.ClearDataAsync();
+        var currentDriver = Driver.Create("Conductor actual", true);
+        var targetDriver = Driver.Create("Conductor destino", true);
+        var order = CreateOrder("Pedido no asignable", currentDriver);
+        Assert.True(order.StartDelivery().IsSuccess);
+        if (status == OrderStatus.Delivered)
+        {
+            Assert.True(order.MarkAsDelivered().IsSuccess);
+        }
+
+        await PersistAsync([currentDriver, targetDriver], [order]);
+        using var factory = CreateFactory();
+        using var client = factory.CreateClient();
+        Authenticate(client, UserRoles.Operator);
+
+        using var response = await client.PutAsJsonAsync(
+            $"{OrdersEndpoint}/{order.Id}/assign",
+            new { driverId = targetDriver.Id });
+
+        await AssertProblemAsync(
+            response,
+            HttpStatusCode.Conflict,
+            "order.assign_not_allowed");
+    }
+
+    [Fact]
+    public async Task AssigningWithMalformedDriverIdReturnsValidationProblem()
+    {
+        await fixture.ClearDataAsync();
+        var order = CreateOrder("Pedido pendiente");
+        await PersistAsync([], [order]);
+        using var factory = CreateFactory();
+        using var client = factory.CreateClient();
+        Authenticate(client, UserRoles.Operator);
+        using var content = new StringContent(
+            "{\"driverId\":\"not-a-guid\"}",
+            Encoding.UTF8,
+            "application/json");
+
+        using var response = await client.PutAsync(
+            $"{OrdersEndpoint}/{order.Id}/assign",
+            content);
+
+        using var problem = await AssertValidationProblemAsync(response);
+        Assert.True(problem.RootElement.GetProperty("errors").TryGetProperty(
+            "driverId",
+            out _));
+    }
+
+    [Fact]
+    public async Task DriverCannotAssignOrder()
+    {
+        await fixture.ClearDataAsync();
+        using var factory = CreateFactory();
+        using var client = factory.CreateClient();
+        Authenticate(client, UserRoles.Driver, Guid.NewGuid());
+
+        using var response = await client.PutAsJsonAsync(
+            $"{OrdersEndpoint}/{Guid.NewGuid()}/assign",
+            new { driverId = Guid.NewGuid() });
+
+        await AssertProblemAsync(response, HttpStatusCode.Forbidden, "auth.forbidden");
+    }
+
+    [Fact]
+    public async Task AssigningWithoutTokenReturnsUnauthorizedProblem()
+    {
+        await fixture.ClearDataAsync();
+        using var factory = CreateFactory();
+        using var client = factory.CreateClient();
+
+        using var response = await client.PutAsJsonAsync(
+            $"{OrdersEndpoint}/{Guid.NewGuid()}/assign",
+            new { driverId = Guid.NewGuid() });
+
+        await AssertProblemAsync(response, HttpStatusCode.Unauthorized, "auth.unauthorized");
     }
 
     [Fact]
@@ -242,7 +434,9 @@ public sealed class OrdersHttpTests(PostgreSqlFixture fixture)
         return order;
     }
 
-    private async Task PersistAsync(IReadOnlyCollection<Driver> drivers, IReadOnlyCollection<Order> orders)
+    private async Task PersistAsync(
+        IReadOnlyCollection<Driver> drivers,
+        IReadOnlyCollection<Order> orders)
     {
         await using var dbContext = fixture.CreateDbContext();
         dbContext.Drivers.AddRange(drivers);
