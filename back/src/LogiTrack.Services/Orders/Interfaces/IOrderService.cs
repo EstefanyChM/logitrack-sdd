@@ -13,4 +13,9 @@ public interface IOrderService
         Guid orderId,
         AssignDriverRequest request,
         CancellationToken cancellationToken);
+
+    Task<Result<OrderResponse>> ChangeStatusAsync(
+        Guid orderId,
+        ChangeOrderStatusRequest request,
+        CancellationToken cancellationToken);
 }

@@ -137,7 +137,8 @@ public sealed class OrderServiceAssignmentTests
         var drivers = Substitute.For<IDriverRepository>();
         drivers.GetByIdAsync(driver.Id, cancellationToken).Returns(driver);
         var unitOfWork = Substitute.For<IUnitOfWork>();
-        unitOfWork.SaveChangesAsync(cancellationToken).Returns(Task.CompletedTask);
+        unitOfWork.SaveChangesAsync(cancellationToken)
+            .Returns(Task.FromResult(Result.Success()));
         var service = CreateService(orders, drivers, unitOfWork);
 
         var result = await service.AssignAsync(
@@ -165,12 +166,42 @@ public sealed class OrderServiceAssignmentTests
         });
     }
 
+    [Fact]
+    public async Task AssignAsync_WhenSaveReturnsFailure_PropagatesConflict()
+    {
+        var orderId = Guid.NewGuid();
+        var driver = CreateDriver(isActive: true);
+        var order = CreateOrder();
+        var orders = Substitute.For<IOrderRepository>();
+        orders.GetByIdAsync(orderId, Arg.Any<CancellationToken>()).Returns(order);
+        var drivers = Substitute.For<IDriverRepository>();
+        drivers.GetByIdAsync(driver.Id, Arg.Any<CancellationToken>()).Returns(driver);
+        var unitOfWork = Substitute.For<IUnitOfWork>();
+        unitOfWork.SaveChangesAsync(Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult(
+                Result.Failure(Error.Conflict("order.concurrency_conflict", "Conflicto."))));
+        var service = CreateService(orders, drivers, unitOfWork);
+
+        var result = await service.AssignAsync(
+            orderId,
+            new AssignDriverRequest(driver.Id),
+            CancellationToken.None);
+
+        AssertFailure(result, "order.concurrency_conflict", ErrorType.Conflict);
+        await unitOfWork.Received(1).SaveChangesAsync(CancellationToken.None);
+    }
+
     private static OrderService CreateService(
         IOrderRepository orders,
         IDriverRepository drivers,
         IUnitOfWork unitOfWork)
     {
-        return new OrderService(orders, drivers, unitOfWork, TimeProvider.System);
+        return new OrderService(
+            orders,
+            drivers,
+            unitOfWork,
+            Substitute.For<ICurrentUser>(),
+            TimeProvider.System);
     }
 
     private static Order CreateOrder()

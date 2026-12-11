@@ -21,9 +21,14 @@ public sealed class OrderServiceTests
         orders.AddAsync(Arg.Any<Order>(), Arg.Any<CancellationToken>())
             .Returns(Task.CompletedTask);
         unitOfWork.SaveChangesAsync(Arg.Any<CancellationToken>())
-            .Returns(Task.CompletedTask);
+            .Returns(Task.FromResult(Result.Success()));
 
-        var service = new OrderService(orders, drivers, unitOfWork, new FixedTimeProvider(FixedUtcNow));
+        var service = new OrderService(
+            orders,
+            drivers,
+            unitOfWork,
+            Substitute.For<ICurrentUser>(),
+            new FixedTimeProvider(FixedUtcNow));
         var result = await service.CreateAsync(
             new CreateOrderRequest("  Carlos Quispe  ", "  Av. Central 123  ", 125.50m),
             CancellationToken.None);
@@ -57,7 +62,12 @@ public sealed class OrderServiceTests
         var orders = Substitute.For<IOrderRepository>();
         var drivers = Substitute.For<IDriverRepository>();
         var unitOfWork = Substitute.For<IUnitOfWork>();
-        var service = new OrderService(orders, drivers, unitOfWork, new FixedTimeProvider(FixedUtcNow));
+        var service = new OrderService(
+            orders,
+            drivers,
+            unitOfWork,
+            Substitute.For<ICurrentUser>(),
+            new FixedTimeProvider(FixedUtcNow));
 
         var result = await service.CreateAsync(
             new CreateOrderRequest("", "Av. Central 123", 125.50m),
@@ -73,6 +83,34 @@ public sealed class OrderServiceTests
     }
 
     [Fact]
+    public async Task CreateAsync_WhenSaveReturnsFailure_PropagatesConflict()
+    {
+        var orders = Substitute.For<IOrderRepository>();
+        orders.AddAsync(Arg.Any<Order>(), Arg.Any<CancellationToken>())
+            .Returns(Task.CompletedTask);
+        var drivers = Substitute.For<IDriverRepository>();
+        var unitOfWork = Substitute.For<IUnitOfWork>();
+        var conflict = Error.Conflict("order.concurrency_conflict", "Conflicto.");
+        unitOfWork.SaveChangesAsync(Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult(Result.Failure(conflict)));
+        var service = new OrderService(
+            orders,
+            drivers,
+            unitOfWork,
+            Substitute.For<ICurrentUser>(),
+            new FixedTimeProvider(FixedUtcNow));
+
+        var result = await service.CreateAsync(
+            new CreateOrderRequest("Carlos Quispe", "Av. Central 123", 125.50m),
+            CancellationToken.None);
+
+        Assert.True(result.IsFailure);
+        Assert.Equal("order.concurrency_conflict", result.Error?.Code);
+        Assert.Equal(ErrorType.Conflict, result.Error?.Type);
+        await unitOfWork.Received(1).SaveChangesAsync(CancellationToken.None);
+    }
+
+    [Fact]
     public async Task CreateAsync_ForwardsCancellationTokenToPersistence()
     {
         var orders = Substitute.For<IOrderRepository>();
@@ -81,11 +119,16 @@ public sealed class OrderServiceTests
         orders.AddAsync(Arg.Any<Order>(), Arg.Any<CancellationToken>())
             .Returns(Task.CompletedTask);
         unitOfWork.SaveChangesAsync(Arg.Any<CancellationToken>())
-            .Returns(Task.CompletedTask);
+            .Returns(Task.FromResult(Result.Success()));
 
         using var cancellationSource = new CancellationTokenSource();
         var cancellationToken = cancellationSource.Token;
-        var service = new OrderService(orders, drivers, unitOfWork, new FixedTimeProvider(FixedUtcNow));
+        var service = new OrderService(
+            orders,
+            drivers,
+            unitOfWork,
+            Substitute.For<ICurrentUser>(),
+            new FixedTimeProvider(FixedUtcNow));
 
         var result = await service.CreateAsync(
             new CreateOrderRequest("Carlos Quispe", "Av. Central 123", 125.50m),

@@ -1,6 +1,8 @@
+using LogiTrack.Common;
+
 namespace LogiTrack.Data.Repositories;
 
 public interface IUnitOfWork
 {
-    Task SaveChangesAsync(CancellationToken cancellationToken);
+    Task<Result> SaveChangesAsync(CancellationToken cancellationToken);
 }

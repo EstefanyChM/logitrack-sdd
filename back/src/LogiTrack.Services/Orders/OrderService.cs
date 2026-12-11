@@ -1,6 +1,7 @@
 using LogiTrack.Common;
 using LogiTrack.Data.Entities;
 using LogiTrack.Data.Repositories;
+using LogiTrack.Services;
 using LogiTrack.Services.Orders.Dtos;
 using LogiTrack.Services.Orders.Interfaces;
 
@@ -10,6 +11,7 @@ public sealed class OrderService(
     IOrderRepository orders,
     IDriverRepository drivers,
     IUnitOfWork unitOfWork,
+    ICurrentUser currentUser,
     TimeProvider timeProvider) : IOrderService
 {
     public async Task<Result<OrderResponse>> CreateAsync(
@@ -31,18 +33,15 @@ public sealed class OrderService(
 
         var order = creationResult.Value;
         await orders.AddAsync(order, cancellationToken);
-        await unitOfWork.SaveChangesAsync(cancellationToken);
+        var saveResult = await unitOfWork.SaveChangesAsync(cancellationToken);
+        if (saveResult.IsFailure)
+        {
+            return Result<OrderResponse>.Failure(
+                saveResult.Error
+                ?? throw new InvalidOperationException("A failed result must contain an error."));
+        }
 
-        var response = new OrderResponse(
-            order.Id,
-            order.CustomerName,
-            order.DeliveryAddress,
-            order.TotalAmount,
-            order.Status.ToString(),
-            order.DriverId,
-            order.CreatedAt);
-
-        return Result<OrderResponse>.Success(response);
+        return Result<OrderResponse>.Success(order.ToResponse());
     }
 
     public async Task<Result<OrderResponse>> AssignAsync(
@@ -83,17 +82,87 @@ public sealed class OrderService(
                 ?? throw new InvalidOperationException("A failed result must contain an error."));
         }
 
-        await unitOfWork.SaveChangesAsync(cancellationToken);
+        var saveResult = await unitOfWork.SaveChangesAsync(cancellationToken);
+        if (saveResult.IsFailure)
+        {
+            return Result<OrderResponse>.Failure(
+                saveResult.Error
+                ?? throw new InvalidOperationException("A failed result must contain an error."));
+        }
 
-        var response = new OrderResponse(
-            order.Id,
-            order.CustomerName,
-            order.DeliveryAddress,
-            order.TotalAmount,
-            order.Status.ToString(),
-            order.DriverId,
-            order.CreatedAt);
+        return Result<OrderResponse>.Success(order.ToResponse());
+    }
 
-        return Result<OrderResponse>.Success(response);
+    public async Task<Result<OrderResponse>> ChangeStatusAsync(
+        Guid orderId,
+        ChangeOrderStatusRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (!request.NewStatus.HasValue)
+        {
+            return Result<OrderResponse>.Failure(
+                new ValidationError(
+                    "El estado solicitado es obligatorio.",
+                    new Dictionary<string, string[]>
+                    {
+                        ["newStatus"] = ["Es obligatorio."]
+                    }));
+        }
+
+        var driverId = currentUser.DriverId;
+        if (!driverId.HasValue)
+        {
+            return Result<OrderResponse>.Failure(
+                Error.Forbidden("auth.forbidden", "El conductor no está autorizado."));
+        }
+
+        var order = await orders.GetByIdAsync(orderId, cancellationToken);
+        if (order is null || order.DriverId != driverId)
+        {
+            return Result<OrderResponse>.Failure(
+                Error.NotFound("order.not_found", "No se encontró el pedido."));
+        }
+
+        Result transitionResult;
+        switch (request.NewStatus.Value)
+        {
+            case OrderStatus.InTransit:
+                transitionResult = order.StartDelivery();
+                break;
+            case OrderStatus.Delivered:
+                transitionResult = order.MarkAsDelivered();
+                break;
+            case OrderStatus.Pending:
+            case OrderStatus.Assigned:
+                return Result<OrderResponse>.Failure(
+                    Error.Conflict(
+                        "order.invalid_transition",
+                        $"No se puede cambiar al estado {request.NewStatus.Value}."));
+            default:
+                return Result<OrderResponse>.Failure(
+                    new ValidationError(
+                        "El estado solicitado no es válido.",
+                        new Dictionary<string, string[]>
+                        {
+                            ["newStatus"] = ["El estado no es válido."]
+                        }));
+        }
+
+        if (transitionResult.IsFailure)
+        {
+            return Result<OrderResponse>.Failure(
+                transitionResult.Error
+                ?? throw new InvalidOperationException("A failed result must contain an error."));
+        }
+
+        var saveResult = await unitOfWork.SaveChangesAsync(cancellationToken);
+        if (saveResult.IsFailure)
+        {
+            return Result<OrderResponse>.Failure(
+                saveResult.Error
+                ?? throw new InvalidOperationException("A failed result must contain an error."));
+        }
+
+        return Result<OrderResponse>.Success(order.ToResponse());
     }
 }
