@@ -9,6 +9,7 @@ public sealed class ModelValidationTests(ApiWebApplicationFactory factory)
     : IClassFixture<ApiWebApplicationFactory>
 {
     private const string Endpoint = "/test/model-validation";
+    private const string StatusEndpoint = "/test/model-validation/status";
 
     [Fact]
     public async Task MissingCustomerNameReturnsStandardValidationProblem()
@@ -67,6 +68,55 @@ public sealed class ModelValidationTests(ApiWebApplicationFactory factory)
         });
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("{\"newStatus\":7}")]
+    [InlineData("{\"newStatus\":\"foo\"}")]
+    [InlineData("{\"newStatus\":\"1\"}")]
+    [InlineData("{\"newStatus\":\"Pending,Assigned\"}")]
+    [InlineData("{\"newStatus\":\"Assigned,InTransit\"}")]
+    public async Task InvalidNewStatusReturnsFieldValidationProblem(string json)
+    {
+        using var client = factory.CreateClient();
+        using var content = new StringContent(json, Encoding.UTF8, "application/json");
+        using var response = await client.PostAsync(StatusEndpoint, content);
+
+        using var problem = await AssertValidationProblemAsync(response);
+        var errors = problem.RootElement.GetProperty("errors");
+
+        Assert.True(errors.TryGetProperty("newStatus", out _));
+        Assert.False(errors.TryGetProperty("body", out _));
+    }
+
+    [Fact]
+    public async Task InTransitNewStatusPassesValidation()
+    {
+        using var client = factory.CreateClient();
+        using var response = await client.PostAsJsonAsync(StatusEndpoint, new
+        {
+            newStatus = "InTransit"
+        });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        using var body = await JsonDocument.ParseAsync(
+            await response.Content.ReadAsStreamAsync());
+        Assert.Equal(
+            "InTransit",
+            body.RootElement.GetProperty("newStatus").GetString());
+    }
+
+    [Fact]
+    public async Task MissingNewStatusReturnsFieldValidationProblem()
+    {
+        using var client = factory.CreateClient();
+        using var response = await client.PostAsJsonAsync(StatusEndpoint, new { });
+
+        using var problem = await AssertValidationProblemAsync(response);
+        var errors = problem.RootElement.GetProperty("errors");
+
+        Assert.True(errors.TryGetProperty("newStatus", out _));
+        Assert.False(errors.TryGetProperty("body", out _));
     }
 
     private static async Task<JsonDocument> AssertValidationProblemAsync(HttpResponseMessage response)

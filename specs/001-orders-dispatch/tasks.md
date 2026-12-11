@@ -105,10 +105,10 @@ Status: approved
 - [x] [BACK] Implementar RN-03: solo los saltos entre valores válidos de enum que incumplen la transición devuelven `409 order.invalid_transition`; estados desconocidos ya producen `400`.
 - [x] [BACK] Crear pruebas inmediatas de cada salto inválido entre estados válidos; verificar por separado que estados desconocidos producen `400`.
 - [x] [BACK] Crear pruebas de `OrderService.ChangeStatus` para transición válida, salto inválido, pedido ajeno y una sola confirmación.
-- [ ] [BACK] Validar `status` del query string como texto mediante `Enum.TryParse` y `Enum.IsDefined`, rechazando números y nombres desconocidos con `400 validation.failed`.
-- [ ] [BACK] Crear pruebas para `?status=7` y `?status=foo` que verifican `400 validation.failed`.
-- [ ] [BACK] Validar `newStatus` con `JsonStringEnumConverter(allowIntegerValues: false)` y rechazar entero o nombre desconocido con `400 validation.failed`.
-- [ ] [BACK] Crear pruebas del cuerpo `newStatus` con el entero JSON `7` y la cadena `"foo"` que verifican `400 validation.failed`.
+- [x] [BACK] Validar `status` del query string como texto mediante `Enum.TryParse` y `Enum.IsDefined`, rechazando números y nombres desconocidos con `400 validation.failed`.
+- [x] [BACK] Crear pruebas para `?status=7` y `?status=foo` que verifican `400 validation.failed`.
+- [x] [BACK] Validar `newStatus` con `JsonStringEnumConverter(allowIntegerValues: false)` y rechazar entero o nombre desconocido con `400 validation.failed`.
+- [x] [BACK] Crear pruebas del cuerpo `newStatus` con el entero JSON `7` y la cadena `"foo"` que verifican `400 validation.failed`.
 
 ## Fase 5: Recursos, autorización y RN-07
 

@@ -9,4 +9,8 @@ public sealed class ModelValidationTestController : ControllerBase
 {
     [HttpPost]
     public ActionResult<CreateOrderRequest> Echo(CreateOrderRequest request) => Ok(request);
+
+    [HttpPost("status")]
+    public ActionResult<ChangeOrderStatusRequest> ChangeStatus(
+        ChangeOrderStatusRequest request) => Ok(request);
 }
