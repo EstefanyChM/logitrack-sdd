@@ -5,8 +5,8 @@ public interface ICurrentUser
     string? Role { get; }
 
     /// <summary>
-    /// A Driver with no driver ID must never be treated as unfiltered or authorized for all orders.
-    /// Enforce this rule in the order service when implementing RN-07 in Phase 5.
+    /// Returns null when the driver ID claim is missing or is not a valid GUID.
+    /// A Driver without a valid ID must never be treated as unfiltered or authorized for all orders.
     /// </summary>
     Guid? DriverId { get; }
 }

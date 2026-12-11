@@ -54,7 +54,7 @@ public sealed class CurrentUserTests
     }
 
     [Fact]
-    public void MalformedDriverIdThrows()
+    public void MalformedDriverIdReturnsNull()
     {
         var currentUser = CreateCurrentUser(new ClaimsPrincipal(
             new ClaimsIdentity(
@@ -64,7 +64,7 @@ public sealed class CurrentUserTests
             ],
             "test")));
 
-        Assert.Throws<FormatException>(() => currentUser.DriverId);
+        Assert.Null(currentUser.DriverId);
     }
 
     [Fact]

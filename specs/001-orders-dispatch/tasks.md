@@ -114,16 +114,16 @@ Status: approved
 
 - [x] [BACK] Implementar el listado con filtro opcional por `status` y `driverId`, ordenado por `createdAt` descendente.
 - [x] [BACK] Crear pruebas de listado sin paginación y con el orden requerido.
-- [ ] [BACK] Implementar `OrderService.List` aplicando filtros, usando `ICurrentUser` para `Driver` y delegando el filtrado al repositorio.
-- [ ] [BACK] Crear pruebas de `OrderService.List` para filtros, uso del claim de conductor y mapeo de resultados.
-- [ ] [BACK] Implementar RN-07: `Driver` usa el `driverId` del claim si no recibe filtro explícito.
-- [ ] [BACK] Implementar RN-07 mediante `ICurrentUser`; los servicios no deben leer directamente `ClaimsPrincipal` ni HTTP context.
-- [ ] [BACK] Crear prueba inmediata de servicio que verifica `ICurrentUser` con rol `Driver` y `driverId`.
-- [ ] [BACK] Crear prueba inmediata de que el listado de `Driver` solo contiene pedidos propios.
-- [ ] [BACK] Implementar RN-07: filtro `driverId` ajeno devuelve `403 auth.forbidden`.
-- [ ] [BACK] Crear prueba inmediata de filtro ajeno de `Driver`.
-- [ ] [BACK] Implementar RN-07: un token `Driver` sin `driverId` válido se rechaza con `403 auth.forbidden` y nunca equivale a "sin filtro".
-- [ ] [BACK] Crear prueba inmediata de que un token `Driver` sin `driverId` válido recibe `403 auth.forbidden` y ningún pedido.
+- [x] [BACK] Implementar `OrderService.List` aplicando filtros, usando `ICurrentUser` para `Driver` y delegando el filtrado al repositorio.
+- [x] [BACK] Crear pruebas de `OrderService.List` para filtros, uso del claim de conductor y mapeo de resultados.
+- [x] [BACK] Implementar RN-07: `Driver` usa el `driverId` del claim si no recibe filtro explícito.
+- [x] [BACK] Implementar RN-07 mediante `ICurrentUser`; los servicios no deben leer directamente `ClaimsPrincipal` ni HTTP context.
+- [x] [BACK] Crear prueba inmediata de servicio que verifica `ICurrentUser` con rol `Driver` y `driverId`.
+- [x] [BACK] Crear prueba inmediata de que el listado de `Driver` solo contiene pedidos propios.
+- [x] [BACK] Implementar RN-07: filtro `driverId` ajeno devuelve `403 auth.forbidden`.
+- [x] [BACK] Crear prueba inmediata de filtro ajeno de `Driver`.
+- [x] [BACK] Implementar RN-07: un token `Driver` sin `driverId` válido se rechaza con `403 auth.forbidden` y nunca equivale a "sin filtro".
+- [x] [BACK] Crear prueba inmediata de que un token `Driver` sin `driverId` válido recibe `403 auth.forbidden` y ningún pedido.
 - [x] [BACK] Implementar RN-07: `PATCH` sobre pedido ajeno devuelve `404 order.not_found`.
 
 ## Fase 6: API HTTP, errores y seguridad

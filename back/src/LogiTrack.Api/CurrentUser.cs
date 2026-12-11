@@ -23,7 +23,7 @@ public sealed class CurrentUser(
         get
         {
             var claim = CurrentPrincipal.FindFirst("driverId");
-            return claim is null ? null : Guid.Parse(claim.Value);
+            return Guid.TryParse(claim?.Value, out var driverId) ? driverId : null;
         }
     }
 

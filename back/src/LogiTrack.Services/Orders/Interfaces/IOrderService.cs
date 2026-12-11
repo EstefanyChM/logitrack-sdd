@@ -18,4 +18,9 @@ public interface IOrderService
         Guid orderId,
         ChangeOrderStatusRequest request,
         CancellationToken cancellationToken);
+
+    Task<Result<IReadOnlyList<OrderResponse>>> ListAsync(
+        string? status,
+        Guid? driverId,
+        CancellationToken cancellationToken);
 }

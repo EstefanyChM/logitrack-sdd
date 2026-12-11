@@ -165,4 +165,51 @@ public sealed class OrderService(
 
         return Result<OrderResponse>.Success(order.ToResponse());
     }
+
+    public async Task<Result<IReadOnlyList<OrderResponse>>> ListAsync(
+        string? status,
+        Guid? driverId,
+        CancellationToken cancellationToken)
+    {
+        Guid? effectiveDriverId;
+        if (currentUser.Role == UserRoles.Operator)
+        {
+            effectiveDriverId = driverId;
+        }
+        else if (currentUser.Role == UserRoles.Driver)
+        {
+            var tokenDriverId = currentUser.DriverId;
+            if (!tokenDriverId.HasValue
+                || (driverId.HasValue && driverId.Value != tokenDriverId.Value))
+            {
+                return Result<IReadOnlyList<OrderResponse>>.Failure(
+                    Error.Forbidden("auth.forbidden", "No tiene autorización para consultar estos pedidos."));
+            }
+
+            effectiveDriverId = tokenDriverId;
+        }
+        else
+        {
+            return Result<IReadOnlyList<OrderResponse>>.Failure(
+                Error.Forbidden("auth.forbidden", "No tiene autorización para consultar estos pedidos."));
+        }
+
+        var statusResult = OrderStatusParser.Parse(status);
+        if (statusResult.IsFailure)
+        {
+            return Result<IReadOnlyList<OrderResponse>>.Failure(
+                statusResult.Error
+                ?? throw new InvalidOperationException("A failed result must contain an error."));
+        }
+
+        var matchingOrders = await orders.ListAsync(
+            statusResult.Value,
+            effectiveDriverId,
+            cancellationToken);
+        IReadOnlyList<OrderResponse> responses = matchingOrders
+            .Select(order => order.ToResponse())
+            .ToArray();
+
+        return Result<IReadOnlyList<OrderResponse>>.Success(responses);
+    }
 }
