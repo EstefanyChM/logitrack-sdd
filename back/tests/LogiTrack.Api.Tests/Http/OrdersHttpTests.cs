@@ -93,6 +93,23 @@ public sealed class OrdersHttpTests(PostgreSqlFixture fixture)
     }
 
     [Fact]
+    public async Task CreatingOrderWithoutTokenReturnsUnauthorizedProblem()
+    {
+        await fixture.ClearDataAsync();
+        using var factory = CreateFactory();
+        using var client = factory.CreateClient();
+
+        using var response = await client.PostAsJsonAsync(OrdersEndpoint, new
+        {
+            customerName = "Ana",
+            deliveryAddress = "Av. Central 123",
+            totalAmount = 10m
+        });
+
+        await AssertProblemAsync(response, HttpStatusCode.Unauthorized, "auth.unauthorized");
+    }
+
+    [Fact]
     public async Task OperatorAssignsActiveDriverToPendingOrderAndPersistsAssignment()
     {
         await fixture.ClearDataAsync();
@@ -549,6 +566,18 @@ public sealed class OrdersHttpTests(PostgreSqlFixture fixture)
         var order = Assert.Single(body.RootElement.EnumerateArray());
         Assert.Equal(ownOrder.Id, order.GetProperty("id").GetGuid());
         Assert.NotEqual(otherOrder.Id, order.GetProperty("id").GetGuid());
+    }
+
+    [Fact]
+    public async Task ListingOrdersWithoutTokenReturnsUnauthorizedProblem()
+    {
+        await fixture.ClearDataAsync();
+        using var factory = CreateFactory();
+        using var client = factory.CreateClient();
+
+        using var response = await client.GetAsync(OrdersEndpoint);
+
+        await AssertProblemAsync(response, HttpStatusCode.Unauthorized, "auth.unauthorized");
     }
 
     [Theory]

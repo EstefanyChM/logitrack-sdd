@@ -153,8 +153,8 @@ Status: approved
 - [x] [BACK] Crear prueba HTTP inmediata de `PATCH` sobre pedido ajeno (`404 order.not_found`).
 - [x] [BACK] Crear `GET /api/v1/drivers?active={opcional}` con autorización `Operator`.
 - [x] [BACK] Crear prueba HTTP inmediata del listado de conductores activos.
-- [ ] [BACK] Crear pruebas inmediatas del mapeo a `200`, `201`, `400`, `404` y `409`.
-- [ ] [BACK] Crear pruebas de integración de autenticación y autorización para los cinco endpoints.
+- [x] [BACK] Crear pruebas inmediatas del mapeo a `200`, `201`, `400`, `404` y `409`.
+- [x] [BACK] Crear pruebas de integración de autenticación y autorización para los cinco endpoints.
 
 ## Fase 7: Angular Feature Orders
 
