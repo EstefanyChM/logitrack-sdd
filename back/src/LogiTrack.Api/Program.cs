@@ -5,6 +5,8 @@ using LogiTrack.Api.Middleware;
 using LogiTrack.Api.Validation;
 using LogiTrack.Data;
 using LogiTrack.Services;
+using LogiTrack.Services.Orders;
+using LogiTrack.Services.Orders.Interfaces;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.Extensions.Options;
@@ -18,6 +20,8 @@ builder.Logging.AddJsonConsole();
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<LogiTrack.Services.ICurrentUser, LogiTrack.Api.CurrentUser>();
+builder.Services.AddSingleton<TimeProvider>(TimeProvider.System);
+builder.Services.AddScoped<IOrderService, OrderService>();
 builder.Services.AddDataLayer(builder.Configuration);
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();

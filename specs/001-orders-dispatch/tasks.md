@@ -142,10 +142,10 @@ Status: approved
 - [x] [BACK] Crear prueba HTTP inmediata del middleware ante una excepción inesperada.
 - [x] [BACK] Configurar CORS mediante una lista de orígenes permitidos desde configuración y prohibir `AllowAnyOrigin`.
 - [x] [BACK] Crear pruebas inmediatas de CORS para un origen permitido y otro rechazado.
-- [ ] [BACK] Crear `POST /api/v1/orders` con autorización `Operator` y respuesta `201` con `Location`.
-- [ ] [BACK] Crear prueba HTTP inmediata de creación válida con `Pending` y `driverId` nulo.
-- [ ] [BACK] Crear `GET /api/v1/orders` con filtros opcionales `status` y `driverId`.
-- [ ] [BACK] Crear pruebas HTTP inmediatas de filtros válidos, `400 validation.failed` y `403 auth.forbidden`.
+- [x] [BACK] Crear `POST /api/v1/orders` con autorización `Operator` y respuesta `201` con `Location`.
+- [x] [BACK] Crear prueba HTTP inmediata de creación válida con `Pending` y `driverId` nulo.
+- [x] [BACK] Crear `GET /api/v1/orders` con filtros opcionales `status` y `driverId`.
+- [x] [BACK] Crear pruebas HTTP inmediatas de filtros válidos, `400 validation.failed` y `403 auth.forbidden`.
 - [ ] [BACK] Crear `PUT /api/v1/orders/{id}/assign` con autorización `Operator`.
 - [ ] [BACK] Crear pruebas HTTP inmediatas de asignación y los errores de RN-02.
 - [ ] [BACK] Crear `PATCH /api/v1/orders/{id}/status` con autorización `Driver`.

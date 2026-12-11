@@ -1,0 +1,281 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text.Json;
+using LogiTrack.Data.Entities;
+using LogiTrack.Services;
+
+namespace LogiTrack.Api.Tests.Http;
+
+public sealed class OrdersHttpTests(PostgreSqlFixture fixture)
+    : IClassFixture<PostgreSqlFixture>
+{
+    private const string OrdersEndpoint = "/api/v1/orders";
+
+    [Fact]
+    public async Task OperatorCreatesOrderWithLocationAndPersistedPendingResponse()
+    {
+        await fixture.ClearDataAsync();
+        using var factory = CreateFactory();
+        using var client = factory.CreateClient();
+        Authenticate(client, UserRoles.Operator);
+
+        using var response = await client.PostAsJsonAsync(OrdersEndpoint, new
+        {
+            customerName = "  Ana Pérez  ",
+            deliveryAddress = "  Av. Central 123  ",
+            totalAmount = 150.50m
+        });
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.NotNull(response.Headers.Location);
+        Assert.False(response.Headers.Location.IsAbsoluteUri);
+        using var body = await JsonDocument.ParseAsync(
+            await response.Content.ReadAsStreamAsync());
+        var orderId = body.RootElement.GetProperty("id").GetGuid();
+        Assert.Equal($"/api/v1/orders/{orderId}", response.Headers.Location.OriginalString);
+        Assert.Equal("Pending", body.RootElement.GetProperty("status").GetString());
+        Assert.Equal(JsonValueKind.Null, body.RootElement.GetProperty("driverId").ValueKind);
+        Assert.Equal("Ana Pérez", body.RootElement.GetProperty("customerName").GetString());
+        Assert.Equal(
+            "Av. Central 123",
+            body.RootElement.GetProperty("deliveryAddress").GetString());
+        Assert.Equal(
+            TimeSpan.Zero,
+            body.RootElement.GetProperty("createdAt").GetDateTimeOffset().Offset);
+
+        await using var dbContext = fixture.CreateDbContext();
+        var persistedOrder = await dbContext.Orders.FindAsync(orderId);
+        Assert.NotNull(persistedOrder);
+        Assert.Equal("Pending", persistedOrder.Status.ToString());
+        Assert.Null(persistedOrder.DriverId);
+        Assert.Equal(150.50m, persistedOrder.TotalAmount);
+    }
+
+    [Fact]
+    public async Task InvalidOrderCreationReturnsValidationProblemWithFieldErrors()
+    {
+        await fixture.ClearDataAsync();
+        using var factory = CreateFactory();
+        using var client = factory.CreateClient();
+        Authenticate(client, UserRoles.Operator);
+
+        using var response = await client.PostAsJsonAsync(OrdersEndpoint, new
+        {
+            customerName = "Ana",
+            deliveryAddress = "Av. Central 123",
+            totalAmount = 0m
+        });
+
+        using var problem = await AssertValidationProblemAsync(response);
+        Assert.True(problem.RootElement.GetProperty("errors").TryGetProperty(
+            "totalAmount",
+            out _));
+    }
+
+    [Fact]
+    public async Task DriverCannotCreateOrder()
+    {
+        await fixture.ClearDataAsync();
+        using var factory = CreateFactory();
+        using var client = factory.CreateClient();
+        Authenticate(client, UserRoles.Driver, Guid.NewGuid());
+
+        using var response = await client.PostAsJsonAsync(OrdersEndpoint, new
+        {
+            customerName = "Ana",
+            deliveryAddress = "Av. Central 123",
+            totalAmount = 10m
+        });
+
+        await AssertProblemAsync(response, HttpStatusCode.Forbidden, "auth.forbidden");
+    }
+
+    [Fact]
+    public async Task OperatorCanFilterOrdersByStatus()
+    {
+        await fixture.ClearDataAsync();
+        var driver = Driver.Create("Conductor", true);
+        var pendingOrder = CreateOrder("Pendiente");
+        var assignedOrder = CreateOrder("Asignado", driver);
+        await PersistAsync([driver], [pendingOrder, assignedOrder]);
+
+        using var factory = CreateFactory();
+        using var client = factory.CreateClient();
+        Authenticate(client, UserRoles.Operator);
+
+        using var response = await client.GetAsync($"{OrdersEndpoint}?status=Assigned");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        using var body = await JsonDocument.ParseAsync(
+            await response.Content.ReadAsStreamAsync());
+        var orders = body.RootElement.EnumerateArray().ToArray();
+        var order = Assert.Single(orders);
+        Assert.Equal(assignedOrder.Id, order.GetProperty("id").GetGuid());
+        Assert.Equal("Assigned", order.GetProperty("status").GetString());
+        Assert.NotEqual(pendingOrder.Id, order.GetProperty("id").GetGuid());
+    }
+
+    [Fact]
+    public async Task OperatorCanFilterOrdersByDriverId()
+    {
+        await fixture.ClearDataAsync();
+        var requestedDriver = Driver.Create("Conductor solicitado", true);
+        var otherDriver = Driver.Create("Otro conductor", true);
+        var requestedOrder = CreateOrder("Pedido solicitado", requestedDriver);
+        var otherOrder = CreateOrder("Otro pedido", otherDriver);
+        await PersistAsync(
+            [requestedDriver, otherDriver],
+            [requestedOrder, otherOrder]);
+
+        using var factory = CreateFactory();
+        using var client = factory.CreateClient();
+        Authenticate(client, UserRoles.Operator);
+
+        using var response = await client.GetAsync(
+            $"{OrdersEndpoint}?driverId={requestedDriver.Id}");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        using var body = await JsonDocument.ParseAsync(
+            await response.Content.ReadAsStreamAsync());
+        var order = Assert.Single(body.RootElement.EnumerateArray());
+        Assert.Equal(requestedOrder.Id, order.GetProperty("id").GetGuid());
+        Assert.NotEqual(otherOrder.Id, order.GetProperty("id").GetGuid());
+    }
+
+    [Fact]
+    public async Task DriverWithoutFilterOnlySeesTheirOrders()
+    {
+        await fixture.ClearDataAsync();
+        var driver = Driver.Create("Conductor autenticado", true);
+        var otherDriver = Driver.Create("Otro conductor", true);
+        var ownOrder = CreateOrder("Pedido propio", driver);
+        var otherOrder = CreateOrder("Pedido ajeno", otherDriver);
+        await PersistAsync([driver, otherDriver], [ownOrder, otherOrder]);
+
+        using var factory = CreateFactory();
+        using var client = factory.CreateClient();
+        Authenticate(client, UserRoles.Driver, driver.Id);
+
+        using var response = await client.GetAsync(OrdersEndpoint);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        using var body = await JsonDocument.ParseAsync(
+            await response.Content.ReadAsStreamAsync());
+        var order = Assert.Single(body.RootElement.EnumerateArray());
+        Assert.Equal(ownOrder.Id, order.GetProperty("id").GetGuid());
+        Assert.NotEqual(otherOrder.Id, order.GetProperty("id").GetGuid());
+    }
+
+    [Theory]
+    [InlineData("?status=foo", "status")]
+    [InlineData("?driverId=abc", "driverId")]
+    public async Task InvalidFiltersReturnValidationProblemWithFieldErrors(
+        string query,
+        string field)
+    {
+        await fixture.ClearDataAsync();
+        using var factory = CreateFactory();
+        using var client = factory.CreateClient();
+        Authenticate(client, UserRoles.Operator);
+
+        using var response = await client.GetAsync($"{OrdersEndpoint}{query}");
+
+        using var problem = await AssertValidationProblemAsync(response);
+        Assert.True(problem.RootElement.GetProperty("errors").TryGetProperty(field, out _));
+    }
+
+    [Fact]
+    public async Task DriverCannotFilterByAnotherDriversId()
+    {
+        await fixture.ClearDataAsync();
+        using var factory = CreateFactory();
+        using var client = factory.CreateClient();
+        Authenticate(client, UserRoles.Driver, Guid.NewGuid());
+
+        using var response = await client.GetAsync(
+            $"{OrdersEndpoint}?driverId={Guid.NewGuid()}");
+
+        await AssertProblemAsync(response, HttpStatusCode.Forbidden, "auth.forbidden");
+    }
+
+    [Fact]
+    public async Task DriverWithoutDriverIdClaimCannotListOrders()
+    {
+        await fixture.ClearDataAsync();
+        using var factory = CreateFactory();
+        using var client = factory.CreateClient();
+        Authenticate(client, UserRoles.Driver);
+
+        using var response = await client.GetAsync(OrdersEndpoint);
+
+        await AssertProblemAsync(response, HttpStatusCode.Forbidden, "auth.forbidden");
+    }
+
+    private ApiWebApplicationFactory CreateFactory()
+    {
+        return new ApiWebApplicationFactory("Testing", fixture.ConnectionString);
+    }
+
+    private static void Authenticate(HttpClient client, string role, Guid? driverId = null)
+    {
+        var token = TestJwtTokenFactory.Create(role, driverId);
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
+            "Bearer",
+            token);
+    }
+
+    private static Order CreateOrder(string customerName, Driver? driver = null)
+    {
+        var creationResult = Order.Create(
+            customerName,
+            "Dirección de entrega",
+            125.50m,
+            DateTimeOffset.UtcNow);
+        Assert.True(creationResult.IsSuccess);
+        var order = creationResult.Value;
+        if (driver is not null)
+        {
+            Assert.True(order.AssignDriver(driver).IsSuccess);
+        }
+
+        return order;
+    }
+
+    private async Task PersistAsync(IReadOnlyCollection<Driver> drivers, IReadOnlyCollection<Order> orders)
+    {
+        await using var dbContext = fixture.CreateDbContext();
+        dbContext.Drivers.AddRange(drivers);
+        dbContext.Orders.AddRange(orders);
+        await dbContext.SaveChangesAsync();
+    }
+
+    private static async Task<JsonDocument> AssertValidationProblemAsync(
+        HttpResponseMessage response)
+    {
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(
+            "application/problem+json",
+            response.Content.Headers.ContentType?.MediaType);
+        var problem = await JsonDocument.ParseAsync(
+            await response.Content.ReadAsStreamAsync());
+        Assert.Equal(
+            "validation.failed",
+            problem.RootElement.GetProperty("code").GetString());
+        return problem;
+    }
+
+    private static async Task AssertProblemAsync(
+        HttpResponseMessage response,
+        HttpStatusCode statusCode,
+        string code)
+    {
+        Assert.Equal(statusCode, response.StatusCode);
+        Assert.Equal(
+            "application/problem+json",
+            response.Content.Headers.ContentType?.MediaType);
+        using var problem = await JsonDocument.ParseAsync(
+            await response.Content.ReadAsStreamAsync());
+        Assert.Equal(code, problem.RootElement.GetProperty("code").GetString());
+    }
+}
