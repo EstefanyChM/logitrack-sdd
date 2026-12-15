@@ -18,7 +18,7 @@ describe('AuthStore', () => {
   });
 
   it('starts unauthenticated when devToken is empty', () => {
-    const store = createStore({ production: false, devToken: '' });
+    const store = createStore({ production: false, devToken: '', apiBaseUrl: '' });
 
     expect(store.isAuthenticated()).toBe(false);
     expect(store.bearerToken()).toBeNull();
@@ -35,7 +35,7 @@ describe('AuthStore', () => {
 
   it('reads the role from a valid Operator token', () => {
     const token = createToken({ role: 'Operator', exp: NOW_SECONDS + 60 });
-    const store = createStore({ production: false, devToken: token });
+    const store = createStore({ production: false, devToken: token, apiBaseUrl: '' });
 
     expect(store.isAuthenticated()).toBe(true);
     expect(store.role()).toBe('Operator');
@@ -47,6 +47,7 @@ describe('AuthStore', () => {
     const store = createStore({
       production: false,
       devToken: createToken({ role: 'Driver', driverId, exp: NOW_SECONDS + 60 }),
+      apiBaseUrl: '',
     });
 
     expect(store.isAuthenticated()).toBe(true);
@@ -55,7 +56,7 @@ describe('AuthStore', () => {
   });
 
   it('rejects a malformed token', () => {
-    const store = createStore({ production: false, devToken: 'not-a-jwt' });
+    const store = createStore({ production: false, devToken: 'not-a-jwt', apiBaseUrl: '' });
 
     expect(store.isAuthenticated()).toBe(false);
     expect(store.bearerToken()).toBeNull();
@@ -65,6 +66,7 @@ describe('AuthStore', () => {
     const store = createStore({
       production: false,
       devToken: `${encodeBase64Url('{"alg":"none"}')}.${encodeBase64Url('{bad json}')}.${encodeBase64Url('fake-signature')}`,
+      apiBaseUrl: '',
     });
 
     expect(store.isAuthenticated()).toBe(false);
@@ -74,6 +76,7 @@ describe('AuthStore', () => {
     const store = createStore({
       production: false,
       devToken: createToken({ role: 'Operator', exp: '1900000060' }),
+      apiBaseUrl: '',
     });
 
     expect(store.isAuthenticated()).toBe(false);
@@ -83,6 +86,7 @@ describe('AuthStore', () => {
     const store = createStore({
       production: false,
       devToken: createToken({ role: 'Operator', exp: NOW_SECONDS - 1 }),
+      apiBaseUrl: '',
     });
 
     expect(store.isAuthenticated()).toBe(false);
@@ -90,7 +94,7 @@ describe('AuthStore', () => {
 
   it('ignores devToken in production', () => {
     const token = createToken({ role: 'Operator', exp: NOW_SECONDS + 60 });
-    const store = createStore({ production: true, devToken: token });
+    const store = createStore({ production: true, devToken: token, apiBaseUrl: '' });
 
     expect(store.isAuthenticated()).toBe(false);
     expect(store.bearerToken()).toBeNull();
@@ -98,7 +102,7 @@ describe('AuthStore', () => {
 
   it('clears the in-memory session', () => {
     const token = createToken({ role: 'Operator', exp: NOW_SECONDS + 60 });
-    const store = createStore({ production: false, devToken: token });
+    const store = createStore({ production: false, devToken: token, apiBaseUrl: '' });
 
     store.clear();
 

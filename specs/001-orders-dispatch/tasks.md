@@ -164,12 +164,12 @@ Status: approved
 - [x] [FRONT] Crear `environment.local.ts` ignorado por Git para el JWT real y combinarlo como override de desarrollo; nunca versionar el token.
 - [x] [FRONT] Configurar `fileReplacements` de Angular para reemplazar el environment de desarrollo por uno de producción con `devToken` vacío.
 - [x] [FRONT] Crear `AuthStore` con lectura de `devToken` solo en desarrollo y encapsulación del token.
-- [ ] [FRONT] Crear guards funcionales `auth.guard.ts` y `role.guard.ts`.
-- [ ] [FRONT] Crear interceptors funcionales `auth.interceptor.ts` y `error.interceptor.ts`.
-- [ ] [FRONT] Crear `api.config.ts`, `api-error.model.ts` y `NotificationService`.
-- [ ] [FRONT] Registrar `auth.interceptor` y `error.interceptor` funcionales en `app.config.ts` mediante `provideHttpClient(withInterceptors(...))`.
+- [x] [FRONT] Crear guards funcionales `auth.guard.ts` y `role.guard.ts`.
+- [x] [FRONT] Crear interceptors funcionales `auth.interceptor.ts` y `error.interceptor.ts`.
+- [x] [FRONT] Crear `api.config.ts`, `api-error.model.ts` y `NotificationService`.
+- [x] [FRONT] Registrar `auth.interceptor` y `error.interceptor` funcionales en `app.config.ts` mediante `provideHttpClient(withInterceptors(...))`.
 - [ ] [FRONT] Aplicar `auth.guard` y `role.guard` funcionales a las rutas de `features/orders` y verificar el rol requerido.
-- [ ] [FRONT] Crear pruebas de guards que verifican redirección ante sesión ausente o rol insuficiente.
+- [x] [FRONT] Crear pruebas de guards que verifican redirección ante sesión ausente o rol insuficiente.
 - [ ] [FRONT] Crear `shared/data-access/base-crud.service.ts` tipado y sin cachés implícitas.
 - [ ] [FRONT] Crear `features/orders` con `pages`, `components`, `data-access`, `models` y rutas Standalone.
 - [ ] [FRONT] Crear los modelos TypeScript que reflejan los contratos JSON y usan `id: string`.
@@ -179,7 +179,7 @@ Status: approved
 - [ ] [FRONT] Crear prueba HTTP inmediata del servicio con `HttpTestingController`.
 - [ ] [FRONT] Verificar en el build de producción Angular que la ruta o mecanismo de token de desarrollo no queda incluido.
 - [ ] [FRONT] Crear prueba inmediata del build de producción Angular sin superficie de desarrollo para tokens.
-- [ ] [FRONT] Crear pruebas inmediatas de interceptors y guards funcionales.
+- [x] [FRONT] Crear pruebas inmediatas de interceptors y guards funcionales.
 - [ ] [FRONT] Crear `OrdersPage` como Smart Component con estados cargando, vacío y error.
 - [ ] [FRONT] Crear prueba Smart inmediata con servicios simulados.
 - [ ] [FRONT] Crear componentes Dumb de tabla, filtro, formulario y selector de conductor.
