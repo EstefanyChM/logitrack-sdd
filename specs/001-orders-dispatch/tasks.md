@@ -173,7 +173,7 @@ Status: approved
 - [x] [FRONT] Crear `shared/data-access/base-crud.service.ts` tipado y sin cachés implícitas.
 - [x] [FRONT] Crear `features/orders` con `pages`, `components`, `data-access`, `models` y rutas Standalone.
 - [x] [FRONT] Crear los modelos TypeScript que reflejan los contratos JSON y usan `id: string`.
-- [ ] [FRONT] Implementar `OrdersService` con creación, listado, asignación y filtros.
+- [x] [FRONT] Implementar `OrdersService` con creación, listado, asignación y filtros.
 - [ ] [FRONT] Crear `DriversService` en `features/orders/data-access` para `GET /api/v1/drivers?active={opcional}`.
 - [ ] [FRONT] Crear prueba HTTP inmediata de `DriversService` con `HttpTestingController`.
 - [ ] [FRONT] Crear prueba HTTP inmediata del servicio con `HttpTestingController`.
