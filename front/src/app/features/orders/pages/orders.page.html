@@ -1,0 +1,30 @@
+<main class="orders-page">
+  <h1>Pedidos</h1>
+
+  @switch (viewState()) {
+    @case ('loading') {
+      <p class="state-message" role="status">Cargando pedidos...</p>
+    }
+    @case ('empty') {
+      <p class="state-message">No hay pedidos.</p>
+    }
+    @case ('success') {
+      <ul class="orders-list">
+        @for (order of orders(); track order.id) {
+          <li class="order-card">
+            <h2>{{ order.customerName }}</h2>
+            <p>Identificador: {{ order.id }}</p>
+            <p>Dirección: {{ order.deliveryAddress }}</p>
+            <p>Monto: {{ order.totalAmount }}</p>
+            <p>Estado: {{ order.status }}</p>
+          </li>
+        }
+      </ul>
+    }
+    @case ('error') {
+      <p class="state-message error-message" role="alert">
+        No se pudieron cargar los pedidos.
+      </p>
+    }
+  }
+</main>

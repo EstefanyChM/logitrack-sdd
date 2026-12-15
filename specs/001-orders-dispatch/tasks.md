@@ -180,8 +180,8 @@ Status: approved
 - [x] [FRONT] Verificar en el build de producción Angular que la ruta o mecanismo de token de desarrollo no queda incluido.
 - [x] [FRONT] Crear prueba inmediata del build de producción Angular sin superficie de desarrollo para tokens.
 - [x] [FRONT] Crear pruebas inmediatas de interceptors y guards funcionales.
-- [ ] [FRONT] Crear `OrdersPage` como Smart Component con estados cargando, vacío y error.
-- [ ] [FRONT] Crear prueba Smart inmediata con servicios simulados.
+- [x] [FRONT] Crear `OrdersPage` como Smart Component con estados cargando, vacío y error.
+- [x] [FRONT] Crear prueba Smart inmediata con servicios simulados.
 - [ ] [FRONT] Crear componentes Dumb de tabla, filtro, formulario y selector de conductor.
 - [ ] [FRONT] Crear pruebas Dumb inmediatas de entradas y salidas.
 - [ ] [FRONT] Mostrar el selector solo en filas `Pending`/`Assigned` sin calcular transiciones.

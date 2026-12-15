@@ -1,0 +1,29 @@
+:host {
+  display: block;
+}
+
+.orders-page {
+  padding: 1rem;
+}
+
+.orders-list {
+  display: grid;
+  gap: 1rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.order-card {
+  border: 1px solid #d5d5d5;
+  border-radius: 0.25rem;
+  padding: 1rem;
+}
+
+.state-message {
+  margin: 1rem 0;
+}
+
+.error-message {
+  color: #b42318;
+}

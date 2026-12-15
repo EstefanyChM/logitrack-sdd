@@ -3,6 +3,7 @@ import {
   ActivatedRouteSnapshot,
   provideRouter,
   Router,
+  Routes,
   RouterStateSnapshot,
   UrlTree,
 } from '@angular/router';
@@ -18,7 +19,7 @@ import { routes } from './app.routes';
 describe('application routes', () => {
   afterEach(() => TestBed.resetTestingModule());
 
-  it('lazy-loads the Orders route configuration', async () => {
+  it('lazy-loads the Orders route configuration and its default page', async () => {
     const ordersRoute = getOrdersRoute();
     const loadChildren = ordersRoute.loadChildren;
 
@@ -27,7 +28,15 @@ describe('application routes', () => {
       throw new Error('Orders route does not define lazy-loaded routes.');
     }
 
-    await expect(loadChildren()).resolves.toEqual([]);
+    const loadedRoutes = await loadChildren();
+    if (!Array.isArray(loadedRoutes)) {
+      throw new Error('Orders route did not return child routes.');
+    }
+
+    const childRoutes = loadedRoutes as Routes;
+    expect(childRoutes).toHaveLength(1);
+    expect(childRoutes[0]?.path).toBe('');
+    expect(childRoutes[0]?.loadComponent).toBeTypeOf('function');
   });
 
   it('associates authentication and Operator-role guards with the real Orders route', () => {
