@@ -182,8 +182,8 @@ Status: approved
 - [x] [FRONT] Crear pruebas inmediatas de interceptors y guards funcionales.
 - [x] [FRONT] Crear `OrdersPage` como Smart Component con estados cargando, vacío y error.
 - [x] [FRONT] Crear prueba Smart inmediata con servicios simulados.
-- [ ] [FRONT] Crear componentes Dumb de tabla, filtro, formulario y selector de conductor.
-- [ ] [FRONT] Crear pruebas Dumb inmediatas de entradas y salidas.
+- [x] [FRONT] Crear componentes Dumb de tabla, filtro, formulario y selector de conductor.
+- [x] [FRONT] Crear pruebas Dumb inmediatas de entradas y salidas.
 - [ ] [FRONT] Mostrar el selector solo en filas `Pending`/`Assigned` sin calcular transiciones.
 - [ ] [FRONT] Crear prueba RN-04 inmediata de que Angular no decide transiciones.
 - [ ] [FRONT] Presentar errores bajo el formulario y usar `NotificationService` para mensajes.
