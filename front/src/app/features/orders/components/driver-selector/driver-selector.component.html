@@ -1,6 +1,6 @@
-<label for="driver">Conductor</label>
+<label [for]="controlId()">Conductor</label>
 <select
-  id="driver"
+  [id]="controlId()"
   (change)="onSelectionChange($event)"
 >
   <option value="" [selected]="selectedDriverId() === null">Selecciona un conductor</option>

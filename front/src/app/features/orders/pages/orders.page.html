@@ -1,6 +1,24 @@
 <main class="orders-page">
   <h1>Pedidos</h1>
 
+  <app-create-order-form (createOrder)="onCreateOrder($event)" />
+  <app-order-status-filter
+    [selectedStatus]="selectedStatus()"
+    (statusChange)="onStatusChange($event)"
+  />
+
+  @if (driverLoadError()) {
+    <p class="state-message error-message" role="alert">
+      No se pudieron cargar los conductores. No es posible asignar conductores.
+    </p>
+  }
+
+  @if (operationError()) {
+    <p class="state-message error-message" role="alert">
+      No se pudo completar la operación.
+    </p>
+  }
+
   @switch (viewState()) {
     @case ('loading') {
       <p class="state-message" role="status">Cargando pedidos...</p>
@@ -9,17 +27,11 @@
       <p class="state-message">No hay pedidos.</p>
     }
     @case ('success') {
-      <ul class="orders-list">
-        @for (order of orders(); track order.id) {
-          <li class="order-card">
-            <h2>{{ order.customerName }}</h2>
-            <p>Identificador: {{ order.id }}</p>
-            <p>Dirección: {{ order.deliveryAddress }}</p>
-            <p>Monto: {{ order.totalAmount }}</p>
-            <p>Estado: {{ order.status }}</p>
-          </li>
-        }
-      </ul>
+      <app-order-table
+        [orders]="orders()"
+        [drivers]="drivers()"
+        (driverSelected)="onDriverSelected($event)"
+      />
     }
     @case ('error') {
       <p class="state-message error-message" role="alert">

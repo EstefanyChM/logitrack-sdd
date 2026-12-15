@@ -9,6 +9,7 @@ import type { Driver } from '../../models/driver.model';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DriverSelectorComponent {
+  readonly controlId = input('driver');
   readonly drivers = input.required<readonly Driver[]>();
   readonly selectedDriverId = input<string | null>(null);
   readonly driverSelected = output<string>();

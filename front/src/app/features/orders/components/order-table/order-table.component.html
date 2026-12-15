@@ -6,6 +6,7 @@
       <th scope="col">Dirección</th>
       <th scope="col">Monto</th>
       <th scope="col">Estado</th>
+      <th scope="col">Conductor</th>
     </tr>
   </thead>
   <tbody>
@@ -16,10 +17,20 @@
         <td>{{ order.deliveryAddress }}</td>
         <td>{{ order.totalAmount }}</td>
         <td>{{ order.status }}</td>
+        <td>
+          @if (order.status === 'Pending' || order.status === 'Assigned') {
+            <app-driver-selector
+              [controlId]="'driver-' + order.id"
+              [drivers]="drivers()"
+              [selectedDriverId]="order.driverId"
+              (driverSelected)="onDriverSelected(order.id, $event)"
+            />
+          }
+        </td>
       </tr>
     } @empty {
       <tr>
-        <td colspan="5">No hay pedidos.</td>
+        <td colspan="6">No hay pedidos.</td>
       </tr>
     }
   </tbody>
