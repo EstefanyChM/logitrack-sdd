@@ -1,7 +1,32 @@
 <main class="orders-page">
   <h1>Pedidos</h1>
 
-  <app-create-order-form (createOrder)="onCreateOrder($event)" />
+  <section class="notifications" aria-label="Notificaciones">
+    @for (notification of notifications(); track notification.id) {
+      <div
+        class="notification"
+        [class.notification-success]="notification.type === 'success'"
+        [class.notification-error]="notification.type === 'error'"
+        [class.notification-info]="notification.type === 'info'"
+        [attr.role]="notification.type === 'error' ? 'alert' : 'status'"
+      >
+        <span>{{ notification.message }}</span>
+        <button
+          type="button"
+          aria-label="Cerrar notificación"
+          (click)="dismissNotification(notification.id)"
+        >
+          Cerrar
+        </button>
+      </div>
+    }
+  </section>
+
+  <app-create-order-form
+    [serverErrors]="createValidationErrors()"
+    (createOrder)="onCreateOrder($event)"
+    (serverErrorCleared)="onCreateServerErrorCleared($event)"
+  />
   <app-order-status-filter
     [selectedStatus]="selectedStatus()"
     (statusChange)="onStatusChange($event)"
@@ -10,12 +35,6 @@
   @if (driverLoadError()) {
     <p class="state-message error-message" role="alert">
       No se pudieron cargar los conductores. No es posible asignar conductores.
-    </p>
-  }
-
-  @if (operationError()) {
-    <p class="state-message error-message" role="alert">
-      No se pudo completar la operación.
     </p>
   }
 

@@ -2,6 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Observable, of, Subject, throwError } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { ApiError, ApiValidationErrors } from '../../../core/http/api-error.model';
+import { NotificationService } from '../../../core/notifications/notification.service';
 import { DriversService } from '../data-access/drivers.service';
 import { OrdersService } from '../data-access/orders.service';
 import type { AssignDriverRequest } from '../models/assign-driver-request.model';
@@ -174,7 +176,7 @@ describe('OrdersPage', () => {
       of(listRequest++ === 0 ? [order] : [createdOrder]),
     );
     const create = vi.fn(() => createResponse.asObservable());
-    const { fixture } = createPage({ getAll, create });
+    const { fixture, notificationService } = createPage({ getAll, create });
     const filter = fixture.nativeElement.querySelector('#order-status') as HTMLSelectElement;
     filter.value = 'Assigned';
     filter.dispatchEvent(new Event('change'));
@@ -205,6 +207,67 @@ describe('OrdersPage', () => {
     expect(fixture.componentInstance.selectedStatus()).toBeNull();
     expect(pageText(fixture)).toContain(createdOrder.customerName);
     expect(pageText(fixture)).toContain(createdOrder.status);
+    expect(notificationService.notifications()).toHaveLength(1);
+    expect(notificationService.notifications()[0]).toMatchObject({
+      type: 'success',
+      message: 'Pedido creado correctamente.',
+    });
+    expect(fixture.nativeElement.querySelector('[role="status"]').textContent).toContain(
+      'Pedido creado correctamente.',
+    );
+  });
+
+  it('shows validation errors under their fields and sends one generic error notification', () => {
+    const validationErrors: ApiValidationErrors = {
+      customerName: ['El nombre ya existe.', 'Use otro nombre.'],
+      deliveryAddress: ['La dirección no es válida.'],
+    };
+    const error = apiError({
+      code: 'validation.failed',
+      errors: validationErrors,
+      detail: 'Sensitive validation detail',
+    });
+    const { fixture, notificationService } = createPage({
+      create: () => throwError(() => error),
+    });
+    const formComponent = fixture.debugElement.query(
+      By.directive(CreateOrderFormComponent),
+    ).componentInstance as CreateOrderFormComponent;
+    formComponent.form.setValue({
+      customerName: 'Maria Lopez',
+      deliveryAddress: 'Av. Central 123',
+      totalAmount: 95.25,
+    });
+    fixture.detectChanges();
+    (fixture.nativeElement.querySelector('form') as HTMLFormElement).dispatchEvent(
+      new Event('submit', { bubbles: true, cancelable: true }),
+    );
+    fixture.detectChanges();
+
+    const customerError = fixture.nativeElement.querySelector('#customer-name-error');
+    const addressError = fixture.nativeElement.querySelector('#delivery-address-error');
+    expect(customerError.textContent).toContain('El nombre ya existe.');
+    expect(customerError.textContent).toContain('Use otro nombre.');
+    expect(addressError.textContent).toContain('La dirección no es válida.');
+    expect(fixture.nativeElement.querySelector('#total-amount-error')).toBeNull();
+    expect(notificationService.notifications()).toHaveLength(1);
+    expect(notificationService.notifications()[0]).toMatchObject({
+      type: 'error',
+      message: 'No se pudo crear el pedido.',
+    });
+    expect(pageText(fixture)).not.toContain('Sensitive validation detail');
+
+    const customerName = fixture.nativeElement.querySelector(
+      '#customer-name',
+    ) as HTMLInputElement;
+    customerName.value = 'Nombre corregido';
+    customerName.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('#customer-name-error')).toBeNull();
+    expect(fixture.nativeElement.querySelector('#delivery-address-error').textContent).toContain(
+      'La dirección no es válida.',
+    );
   });
 
   it('keeps the original status until the assignment response is reflected by the API list', () => {
@@ -219,7 +282,7 @@ describe('OrdersPage', () => {
       of(listRequest++ === 0 ? [order] : [assignedOrder]),
     );
     const assignDriver = vi.fn(() => assignmentResponse.asObservable());
-    const { fixture } = createPage({ getAll, assignDriver });
+    const { fixture, notificationService } = createPage({ getAll, assignDriver });
     const driverSelect = fixture.nativeElement.querySelector(
       'app-driver-selector select',
     ) as HTMLSelectElement;
@@ -241,6 +304,11 @@ describe('OrdersPage', () => {
     expect(getAll).toHaveBeenCalledTimes(2);
     expect(pageText(fixture)).toContain('Assigned');
     expect(pageText(fixture)).not.toContain('Estado: Pending');
+    expect(notificationService.notifications()).toHaveLength(1);
+    expect(notificationService.notifications()[0]).toMatchObject({
+      type: 'success',
+      message: 'Conductor asignado correctamente.',
+    });
   });
 
   it('allows reassignment and presents the driver from the refreshed server response', () => {
@@ -259,7 +327,7 @@ describe('OrdersPage', () => {
       of(listRequest++ === 0 ? [existingOrder] : [reassignedOrder]),
     );
     const assignDriver = vi.fn(() => assignmentResponse.asObservable());
-    const { fixture } = createPage({ getAll, assignDriver });
+    const { fixture, notificationService } = createPage({ getAll, assignDriver });
     const driverSelect = fixture.nativeElement.querySelector(
       'app-driver-selector select',
     ) as HTMLSelectElement;
@@ -282,6 +350,11 @@ describe('OrdersPage', () => {
       (fixture.nativeElement.querySelector('app-driver-selector select') as HTMLSelectElement)
         .value,
     ).toBe(secondDriverId);
+    expect(notificationService.notifications()).toHaveLength(1);
+    expect(notificationService.notifications()[0]).toMatchObject({
+      type: 'success',
+      message: 'Conductor asignado correctamente.',
+    });
   });
 
   it('does not assign when the active driver list fails to load', () => {
@@ -301,9 +374,9 @@ describe('OrdersPage', () => {
     expect(assignDriver).not.toHaveBeenCalled();
   });
 
-  it('handles create failures without discarding the current list', () => {
-    const { fixture } = createPage({
-      create: () => throwError(() => new Error('Create failed')),
+  it('handles unexpected create failures with a generic notification and preserves the list', () => {
+    const { fixture, notificationService } = createPage({
+      create: () => throwError(() => new Error('Sensitive database detail')),
     });
     const formComponent = fixture.debugElement.query(
       By.directive(CreateOrderFormComponent),
@@ -319,13 +392,16 @@ describe('OrdersPage', () => {
     );
     fixture.detectChanges();
 
-    expect(pageText(fixture)).toContain('No se pudo completar la operación.');
+    expect(pageText(fixture)).toContain('No se pudo crear el pedido.');
     expect(pageText(fixture)).toContain(order.customerName);
+    expect(pageText(fixture)).not.toContain('Sensitive database detail');
+    expect(notificationService.notifications()).toHaveLength(1);
+    expect(notificationService.notifications()[0]).toMatchObject({ type: 'error' });
   });
 
-  it('handles assignment failures without changing the order status', () => {
-    const { fixture } = createPage({
-      assignDriver: () => throwError(() => new Error('Assignment failed')),
+  it('handles assignment failures with one generic notification and preserves the order', () => {
+    const { fixture, notificationService } = createPage({
+      assignDriver: () => throwError(() => new Error('Sensitive database detail')),
     });
     const driverSelect = fixture.nativeElement.querySelector(
       'app-driver-selector select',
@@ -335,8 +411,49 @@ describe('OrdersPage', () => {
     driverSelect.dispatchEvent(new Event('change'));
     fixture.detectChanges();
 
-    expect(pageText(fixture)).toContain('No se pudo completar la operación.');
+    expect(pageText(fixture)).toContain('No se pudo asignar el conductor.');
     expect(pageText(fixture)).toContain('Pending');
+    expect(pageText(fixture)).not.toContain('Sensitive database detail');
+    expect(notificationService.notifications()).toHaveLength(1);
+    expect(notificationService.notifications()[0]).toMatchObject({
+      type: 'error',
+      message: 'No se pudo asignar el conductor.',
+    });
+  });
+
+  it('presents all notification types accessibly and dismisses notifications through the service', () => {
+    const { fixture, notificationService } = createPage();
+    const successId = notificationService.add('success', 'Saved.');
+    const errorId = notificationService.add('error', 'Failed.');
+    const infoId = notificationService.add('info', 'Working.');
+    const dismiss = vi.spyOn(notificationService, 'dismiss');
+    fixture.detectChanges();
+
+    const notifications = Array.from(
+      fixture.nativeElement.querySelectorAll('.notification'),
+    ) as HTMLElement[];
+    expect(notifications).toHaveLength(3);
+    expect(notifications.map((element) => element.getAttribute('role'))).toEqual([
+      'status',
+      'alert',
+      'status',
+    ]);
+    expect(notifications[0]?.classList.contains('notification-success')).toBe(true);
+    expect(notifications[1]?.classList.contains('notification-error')).toBe(true);
+    expect(notifications[2]?.classList.contains('notification-info')).toBe(true);
+
+    const closeButton = notifications[1]?.querySelector('button');
+    if (closeButton === null || closeButton === undefined) {
+      throw new Error('Notification close button not found.');
+    }
+    closeButton.click();
+    fixture.detectChanges();
+
+    expect(dismiss).toHaveBeenCalledExactlyOnceWith(errorId);
+    expect(notificationService.notifications().map(({ id }) => id)).toEqual([
+      successId,
+      infoId,
+    ]);
   });
 });
 
@@ -365,9 +482,25 @@ function createPage(options: PageOptions = {}) {
 
   const fixture = TestBed.createComponent(OrdersPage);
   fixture.detectChanges();
-  return { fixture, getAll, getDrivers, create, assignDriver };
+  const notificationService = TestBed.inject(NotificationService);
+  return { fixture, getAll, getDrivers, create, assignDriver, notificationService };
 }
 
 function pageText(fixture: ComponentFixture<OrdersPage>): string {
   return (fixture.nativeElement as HTMLElement).textContent ?? '';
+}
+
+function apiError(overrides: Partial<ApiError>): ApiError {
+  return {
+    type: null,
+    title: 'Bad Request',
+    status: 400,
+    detail: null,
+    instance: null,
+    code: null,
+    errors: null,
+    message: 'HTTP request failed',
+    body: null,
+    ...overrides,
+  };
 }

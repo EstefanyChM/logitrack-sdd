@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import type { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
+import type { ApiValidationErrors } from '../../../../core/http/api-error.model';
 import type { CreateOrderRequest } from '../../models/create-order-request.model';
 
 const MAX_TOTAL_AMOUNT = 9_999_999.99;
@@ -31,8 +32,19 @@ const maxTwoDecimalPlaces: ValidatorFn = (control: AbstractControl): ValidationE
 })
 export class CreateOrderFormComponent {
   readonly createOrder = output<CreateOrderRequest>();
+  readonly serverErrors = input<ApiValidationErrors | null>(null);
+  readonly serverErrorCleared = output<keyof CreateOrderRequest>();
   readonly minTotalAmount = MIN_TOTAL_AMOUNT;
   readonly maxTotalAmount = MAX_TOTAL_AMOUNT;
+  readonly customerNameServerErrors = computed(
+    () => this.serverErrors()?.['customerName'] ?? [],
+  );
+  readonly deliveryAddressServerErrors = computed(
+    () => this.serverErrors()?.['deliveryAddress'] ?? [],
+  );
+  readonly totalAmountServerErrors = computed(
+    () => this.serverErrors()?.['totalAmount'] ?? [],
+  );
 
   readonly form = new FormGroup({
     customerName: new FormControl('', {

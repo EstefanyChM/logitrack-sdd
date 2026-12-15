@@ -186,8 +186,8 @@ Status: approved
 - [x] [FRONT] Crear pruebas Dumb inmediatas de entradas y salidas.
 - [x] [FRONT] Mostrar el selector solo en filas `Pending`/`Assigned` sin calcular transiciones.
 - [x] [FRONT] Crear prueba RN-04 inmediata de que Angular no decide transiciones.
-- [ ] [FRONT] Presentar errores bajo el formulario y usar `NotificationService` para mensajes.
-- [ ] [FRONT] Crear prueba inmediata de normalización y presentación de `ProblemDetails`.
+- [x] [FRONT] Presentar errores bajo el formulario y usar `NotificationService` para mensajes.
+- [x] [FRONT] Crear prueba inmediata de normalización y presentación de `ProblemDetails`.
 
 ## Fase 8: Flutter Feature Orders
 
