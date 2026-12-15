@@ -1,6 +1,7 @@
 import { computed, inject, Injectable, InjectionToken, signal } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import type { Environment } from '../../../environments/environment.model';
+import { getInitialDevToken } from './dev-token-initializer';
 
 interface JwtClaims {
   role: string | null;
@@ -34,8 +35,7 @@ export class AuthStore {
   }
 
   private getInitialToken(): string | null {
-    const { production, devToken } = this.appEnvironment;
-    return !production && devToken && decodeJwtClaims(devToken) !== null ? devToken : null;
+    return getInitialDevToken(this.appEnvironment, decodeJwtClaims);
   }
 }
 
