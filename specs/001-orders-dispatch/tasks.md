@@ -170,7 +170,7 @@ Status: approved
 - [x] [FRONT] Registrar `auth.interceptor` y `error.interceptor` funcionales en `app.config.ts` mediante `provideHttpClient(withInterceptors(...))`.
 - [ ] [FRONT] Aplicar `auth.guard` y `role.guard` funcionales a las rutas de `features/orders` y verificar el rol requerido.
 - [x] [FRONT] Crear pruebas de guards que verifican redirección ante sesión ausente o rol insuficiente.
-- [ ] [FRONT] Crear `shared/data-access/base-crud.service.ts` tipado y sin cachés implícitas.
+- [x] [FRONT] Crear `shared/data-access/base-crud.service.ts` tipado y sin cachés implícitas.
 - [ ] [FRONT] Crear `features/orders` con `pages`, `components`, `data-access`, `models` y rutas Standalone.
 - [ ] [FRONT] Crear los modelos TypeScript que reflejan los contratos JSON y usan `id: string`.
 - [ ] [FRONT] Implementar `OrdersService` con creación, listado, asignación y filtros.
