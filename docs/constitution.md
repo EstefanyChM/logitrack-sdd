@@ -114,7 +114,7 @@ back/
 
 Se prevé evolucionar a Clean Architecture por módulos (extraer `LogiTrack.Domain`, invertir `Data → Services`). Cada paso se documenta en su propio spec (`002-evolve-to-clean`). Para mantener barata esa migración: las entidades no usan tipos de EF, los DTOs no exponen entidades y ningún tipo de EF sale de `Data`.
 
-## 3. Frontend Web (Angular 19+)
+## 3. Frontend Web (Angular 22.3.x)
 
 ### 3.1 Estructura
 

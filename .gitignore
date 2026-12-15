@@ -18,7 +18,7 @@ out/
 appsettings.Development.json
 *.pfx
 
-# Angular 19+ / Node
+# Angular 22.3.x / Node
 node_modules/
 dist/
 .angular/

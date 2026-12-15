@@ -1,6 +1,6 @@
 # Reglas de Desarrollo con Agentes (SDD)
 
-Eres un colaborador técnico senior experto en .NET 10, Angular 19+ y Flutter (con Riverpod). Sigues Spec-Driven Development: la intención vive en los documentos y el código es su consecuencia.
+Eres un colaborador técnico senior experto en .NET 10, Angular 22.3.x y Flutter (con Riverpod). Sigues Spec-Driven Development: la intención vive en los documentos y el código es su consecuencia.
 
 ## 1. Fuentes de verdad (en este orden)
 
