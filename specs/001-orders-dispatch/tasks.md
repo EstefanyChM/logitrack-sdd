@@ -160,10 +160,10 @@ Status: approved
 
 - [x] [FRONT] Crear el proyecto Angular 22.3.x con TypeScript strict y Standalone Components.
 - [x] [FRONT] Configurar ESLint con `no-console`, `strict` y `noImplicitAny`.
-- [ ] [FRONT] Crear `environment.development.ts` versionado con `devToken: ''` y leerlo desde `AuthStore` solo en desarrollo.
-- [ ] [FRONT] Crear `environment.local.ts` ignorado por Git para el JWT real y combinarlo como override de desarrollo; nunca versionar el token.
-- [ ] [FRONT] Configurar `fileReplacements` de Angular para reemplazar el environment de desarrollo por uno de producción con `devToken` vacío.
-- [ ] [FRONT] Crear `AuthStore` con lectura de `devToken` solo en desarrollo y encapsulación del token.
+- [x] [FRONT] Crear `environment.development.ts` versionado con `devToken: ''` y leerlo desde `AuthStore` solo en desarrollo.
+- [x] [FRONT] Crear `environment.local.ts` ignorado por Git para el JWT real y combinarlo como override de desarrollo; nunca versionar el token.
+- [x] [FRONT] Configurar `fileReplacements` de Angular para reemplazar el environment de desarrollo por uno de producción con `devToken` vacío.
+- [x] [FRONT] Crear `AuthStore` con lectura de `devToken` solo en desarrollo y encapsulación del token.
 - [ ] [FRONT] Crear guards funcionales `auth.guard.ts` y `role.guard.ts`.
 - [ ] [FRONT] Crear interceptors funcionales `auth.interceptor.ts` y `error.interceptor.ts`.
 - [ ] [FRONT] Crear `api.config.ts`, `api-error.model.ts` y `NotificationService`.
