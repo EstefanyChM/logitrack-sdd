@@ -174,8 +174,8 @@ Status: approved
 - [x] [FRONT] Crear `features/orders` con `pages`, `components`, `data-access`, `models` y rutas Standalone.
 - [x] [FRONT] Crear los modelos TypeScript que reflejan los contratos JSON y usan `id: string`.
 - [x] [FRONT] Implementar `OrdersService` con creación, listado, asignación y filtros.
-- [ ] [FRONT] Crear `DriversService` en `features/orders/data-access` para `GET /api/v1/drivers?active={opcional}`.
-- [ ] [FRONT] Crear prueba HTTP inmediata de `DriversService` con `HttpTestingController`.
+- [x] [FRONT] Crear `DriversService` en `features/orders/data-access` para `GET /api/v1/drivers?active={opcional}`.
+- [x] [FRONT] Crear prueba HTTP inmediata de `DriversService` con `HttpTestingController`.
 - [ ] [FRONT] Crear prueba HTTP inmediata del servicio con `HttpTestingController`.
 - [ ] [FRONT] Verificar en el build de producción Angular que la ruta o mecanismo de token de desarrollo no queda incluido.
 - [ ] [FRONT] Crear prueba inmediata del build de producción Angular sin superficie de desarrollo para tokens.
