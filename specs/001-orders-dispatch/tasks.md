@@ -176,7 +176,7 @@ Status: approved
 - [x] [FRONT] Implementar `OrdersService` con creación, listado, asignación y filtros.
 - [x] [FRONT] Crear `DriversService` en `features/orders/data-access` para `GET /api/v1/drivers?active={opcional}`.
 - [x] [FRONT] Crear prueba HTTP inmediata de `DriversService` con `HttpTestingController`.
-- [ ] [FRONT] Crear prueba HTTP inmediata del servicio con `HttpTestingController`.
+- [x] [FRONT] Crear prueba HTTP inmediata del servicio con `HttpTestingController`.
 - [ ] [FRONT] Verificar en el build de producción Angular que la ruta o mecanismo de token de desarrollo no queda incluido.
 - [ ] [FRONT] Crear prueba inmediata del build de producción Angular sin superficie de desarrollo para tokens.
 - [x] [FRONT] Crear pruebas inmediatas de interceptors y guards funcionales.
