@@ -2,7 +2,7 @@
 id: "001-orders-dispatch"
 status: approved
 owner: "Estefany"
-updated: "2026-12-09"
+updated: "2026-12-15"
 ---
 
 # Feature 001: Gestión de Pedidos y Asignación de Rutas
