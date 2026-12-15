@@ -2,7 +2,7 @@
 id: "001-orders-dispatch"
 status: approved
 owner: "Estefany"
-updated: "2026-11-29"
+updated: "2026-12-15"
 ---
 
 # Feature 001: Gestión de Pedidos y Asignación de Rutas
@@ -166,7 +166,7 @@ Convenciones: `/api/v1`, JSON `camelCase`, IDs GUID, fechas ISO 8601 UTC, enums 
 
 ## 6. Requerimientos de Interfaz (UI)
 
-### 6.1 Frontend Web (Angular 19+)
+### 6.1 Frontend Web (Angular 22.3.x)
 
 - `OrdersPage` (Smart Component) con tabla de pedidos y filtro por estado; estados de la vista: cargando, vacío, error.
 - Formulario o modal para crear pedido (Dumb), validación de formato solo por UX; los errores de `ProblemDetails` se muestran bajo el formulario.
