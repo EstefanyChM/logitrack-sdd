@@ -91,7 +91,7 @@ Los servicios y DTOs de conductores se agrupan bajo `Services/Drivers/`.
 - Las pruebas de arquitectura verificarán a nivel de tipos las dependencias permitidas: ningún controlador referencia `LogiTrack.Data`, ninguna API pública de `LogiTrack.Services` expone entidades de `LogiTrack.Data`; además se verifica que `Api → Services → Data → Common`.
 - El logging será estructurado y sin tokens, contraseñas ni datos personales.
 
-## 3. Angular 19+
+## 3. Angular 22.3.x
 
 ### 3.1 Estructura exacta
 

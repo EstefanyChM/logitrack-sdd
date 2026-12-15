@@ -7,7 +7,7 @@ Status: approved
 - Las tareas se ejecutan en el orden indicado.
 - `[DB]` modifica persistencia PostgreSQL/EF Core.
 - `[BACK]` modifica el backend .NET 10.
-- `[FRONT]` modifica Angular 19+.
+- `[FRONT]` modifica Angular 22.3.x.
 - `[MOBILE]` modifica Flutter 3.24+.
 - Una regla de negocio aparece seguida inmediatamente de su prueba correspondiente.
 
@@ -158,7 +158,7 @@ Status: approved
 
 ## Fase 7: Angular Feature Orders
 
-- [ ] [FRONT] Crear el proyecto Angular 19+ con TypeScript strict y Standalone Components.
+- [ ] [FRONT] Crear el proyecto Angular 22.3.x con TypeScript strict y Standalone Components.
 - [ ] [FRONT] Configurar ESLint con `no-console`, `strict` y `noImplicitAny`.
 - [ ] [FRONT] Crear `environment.development.ts` versionado con `devToken: ''` y leerlo desde `AuthStore` solo en desarrollo.
 - [ ] [FRONT] Crear `environment.local.ts` ignorado por Git para el JWT real y combinarlo como override de desarrollo; nunca versionar el token.
