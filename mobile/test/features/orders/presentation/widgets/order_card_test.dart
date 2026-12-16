@@ -32,42 +32,97 @@ void main() {
     expect(find.text('Estado: Asignado'), findsOneWidget);
   });
 
-  testWidgets('RN-04 presenta estados recibidos sin calcular transiciones', (
+  testWidgets('Assigned muestra Iniciar Entrega y conserva el estado', (
     tester,
   ) async {
+    final order = orderWithStatus(OrderStatus.assigned);
+    var callbackCount = 0;
+
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: OrderCard(order: orderWithStatus(OrderStatus.inTransit)),
+          body: OrderCard(
+            order: order,
+            onStartDelivery: () => callbackCount++,
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Estado: Asignado'), findsOneWidget);
+    expect(find.text('Iniciar Entrega'), findsOneWidget);
+    expect(find.text('Confirmar Entrega'), findsNothing);
+
+    await tester.tap(find.text('Iniciar Entrega'));
+
+    expect(callbackCount, 1);
+    expect(order.status, OrderStatus.assigned);
+  });
+
+  testWidgets('InTransit muestra Confirmar Entrega y nunca inicia', (
+    tester,
+  ) async {
+    final order = orderWithStatus(OrderStatus.inTransit);
+    var callbackCount = 0;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: OrderCard(
+            order: order,
+            onConfirmDelivery: () => callbackCount++,
+          ),
         ),
       ),
     );
 
     expect(find.text('Estado: En camino'), findsOneWidget);
-    expect(find.textContaining('Iniciar Entrega'), findsNothing);
-    expect(find.textContaining('Confirmar Entrega'), findsNothing);
-    expect(find.textContaining('Delivered'), findsNothing);
+    expect(find.text('Confirmar Entrega'), findsOneWidget);
+    expect(find.text('Iniciar Entrega'), findsNothing);
+
+    await tester.tap(find.text('Confirmar Entrega'));
+
+    expect(callbackCount, 1);
+    expect(order.status, OrderStatus.inTransit);
   });
 
-  testWidgets('presenta los cuatro estados sin acciones', (tester) async {
-    for (final entry in <MapEntry<OrderStatus, String>>[
-      const MapEntry(OrderStatus.pending, 'Pendiente'),
-      const MapEntry(OrderStatus.assigned, 'Asignado'),
-      const MapEntry(OrderStatus.inTransit, 'En camino'),
-      const MapEntry(OrderStatus.delivered, 'Entregado'),
-    ]) {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: OrderCard(order: orderWithStatus(entry.key)),
-          ),
+  testWidgets('Pending no muestra acción', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: OrderCard(order: orderWithStatus(OrderStatus.pending)),
         ),
-      );
+      ),
+    );
 
-      expect(find.text('Estado: ${entry.value}'), findsOneWidget);
-      expect(find.byType(ElevatedButton), findsNothing);
-      expect(find.textContaining('Iniciar'), findsNothing);
-      expect(find.textContaining('Confirmar'), findsNothing);
-    }
+    expect(find.text('Estado: Pendiente'), findsOneWidget);
+    expect(find.byType(ElevatedButton), findsNothing);
+  });
+
+  testWidgets('Delivered no muestra acción', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: OrderCard(order: orderWithStatus(OrderStatus.delivered)),
+        ),
+      ),
+    );
+
+    expect(find.text('Estado: Entregado'), findsOneWidget);
+    expect(find.byType(ElevatedButton), findsNothing);
+  });
+
+  testWidgets('RN-04 nunca calcula ni valida transiciones', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: OrderCard(order: orderWithStatus(OrderStatus.delivered)),
+        ),
+      ),
+    );
+
+    expect(find.text('Estado: Entregado'), findsOneWidget);
+    expect(find.text('Iniciar Entrega'), findsNothing);
+    expect(find.text('Confirmar Entrega'), findsNothing);
   });
 }
