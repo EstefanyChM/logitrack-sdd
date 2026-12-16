@@ -1,5 +1,24 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:logitrack_mobile/core/router/app_router.dart';
+import 'package:logitrack_mobile/core/storage/token_storage.dart';
+
+class RouterMemoryTokenStorage implements TokenStorage {
+  String? token;
+
+  @override
+  Future<void> saveToken(String token) async {
+    this.token = token;
+  }
+
+  @override
+  Future<String?> readToken() async => token;
+
+  @override
+  Future<void> deleteToken() async {
+    token = null;
+  }
+}
 
 void main() {
   group('redirect de sesión', () {
@@ -44,6 +63,52 @@ void main() {
 
       expect(router, isNotNull);
       router.dispose();
+    });
+
+    test('appRouterProvider conserva la misma instancia al cambiar la sesión',
+        () async {
+      final storage = RouterMemoryTokenStorage();
+      final container = ProviderContainer(
+        overrides: [
+          tokenStorageProvider.overrideWithValue(storage),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final router = container.read(appRouterProvider);
+      await container.read(sessionProvider.future);
+
+      expect(container.read(appRouterProvider), same(router));
+
+      await container.read(sessionProvider.notifier).setToken('token');
+      expect(container.read(appRouterProvider), same(router));
+
+      await container.read(sessionProvider.notifier).clearToken();
+      expect(container.read(appRouterProvider), same(router));
+    });
+
+    test('la sesión pasa de ausente a presente y viceversa', () async {
+      final storage = RouterMemoryTokenStorage();
+      final container = ProviderContainer(
+        overrides: [
+          tokenStorageProvider.overrideWithValue(storage),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await container.read(sessionProvider.future);
+      var session = container.read(sessionProvider).value!;
+      expect(redirectForSession(session, '/orders'), '/access');
+
+      await container.read(sessionProvider.notifier).setToken('token');
+      session = container.read(sessionProvider).value!;
+      expect(session.hasToken, isTrue);
+      expect(redirectForSession(session, '/orders'), isNull);
+
+      await container.read(sessionProvider.notifier).clearToken();
+      session = container.read(sessionProvider).value!;
+      expect(session.hasToken, isFalse);
+      expect(redirectForSession(session, '/orders'), '/access');
     });
   });
 }

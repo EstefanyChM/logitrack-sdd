@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
+import 'secure_storage_adapter.dart';
 
 abstract class TokenStorage {
   Future<void> saveToken(String token);
@@ -10,10 +11,10 @@ abstract class TokenStorage {
 }
 
 class SecureTokenStorage implements TokenStorage {
-  SecureTokenStorage({FlutterSecureStorage? storage})
-      : _storage = storage ?? const FlutterSecureStorage();
+  SecureTokenStorage({SecureStorageAdapter? storage})
+      : _storage = storage ?? FlutterSecureStorageAdapter();
 
-  final FlutterSecureStorage _storage;
+  final SecureStorageAdapter _storage;
   static const _tokenKey = 'auth_token';
 
   @override

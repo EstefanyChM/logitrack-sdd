@@ -101,8 +101,48 @@ GoRouter createAppRouter(SessionState session) {
 }
 
 final appRouterProvider = Provider<GoRouter>((ref) {
-  final session = ref.watch(sessionProvider);
-  final sessionState = session.value ??
-      const SessionState(isLoading: true, hasToken: false);
-  return createAppRouter(sessionState);
+  late final GoRouter router;
+
+  router = GoRouter(
+    initialLocation: '/',
+    redirect: (context, state) {
+      final session = ref.read(sessionProvider).value ??
+          const SessionState(isLoading: true, hasToken: false);
+      return redirectForSession(session, state.uri.path);
+    },
+    routes: <RouteBase>[
+      GoRoute(
+        path: '/',
+        builder: (context, state) => const ColoredBox(
+          color: Color(0xFFFFFFFF),
+          child: Center(child: Text('LogiTrack')),
+        ),
+      ),
+      GoRoute(
+        path: '/access',
+        builder: (context, state) {
+          return const ColoredBox(
+            color: Color(0xFFFFFFFF),
+            child: Center(child: Text('Acceso requerido')),
+          );
+        },
+      ),
+      GoRoute(
+        path: '/orders',
+        builder: (context, state) {
+          return const ColoredBox(
+            color: Color(0xFFFFFFFF),
+            child: Center(child: Text('Pedidos')),
+          );
+        },
+      ),
+    ],
+  );
+
+  ref.listen<AsyncValue<SessionState>>(sessionProvider, (previous, next) {
+    router.refresh();
+  });
+  ref.onDispose(router.dispose);
+
+  return router;
 });
