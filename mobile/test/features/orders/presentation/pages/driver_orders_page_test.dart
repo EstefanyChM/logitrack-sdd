@@ -5,7 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:logitrack_mobile/core/error/api_failure.dart';
+import 'package:logitrack_mobile/core/error/result.dart';
+import 'package:logitrack_mobile/features/orders/data/orders_providers.dart';
 import 'package:logitrack_mobile/features/orders/domain/entities/order.dart';
+import 'package:logitrack_mobile/features/orders/domain/repositories/orders_repository.dart';
+import 'package:logitrack_mobile/features/orders/domain/usecases/update_order_status.dart';
 import 'package:logitrack_mobile/features/orders/presentation/pages/driver_orders_page.dart';
 import 'package:logitrack_mobile/features/orders/presentation/providers/driver_orders_provider.dart';
 
@@ -42,6 +46,27 @@ class ErrorOrdersNotifier extends DriverOrdersNotifier {
   @override
   Future<List<OrderEntity>> build() async {
     throw error;
+  }
+}
+
+class PendingWidgetUpdateRepository implements OrdersRepository {
+  PendingWidgetUpdateRepository(this.order);
+
+  final OrderEntity order;
+  final Map<String, Completer<Result<OrderEntity>>> updateCompleters = {};
+
+  @override
+  Future<Result<List<OrderEntity>>> getDriverOrders() async =>
+      Success<List<OrderEntity>>(<OrderEntity>[order]);
+
+  @override
+  Future<Result<OrderEntity>> updateOrderStatus(
+    String orderId,
+    OrderStatus newStatus,
+  ) {
+    return updateCompleters
+        .putIfAbsent(orderId, Completer<Result<OrderEntity>>.new)
+        .future;
   }
 }
 
@@ -130,5 +155,109 @@ void main() {
 
     expect(find.text('Juan Pérez'), findsOneWidget);
     expect(find.text('María Torres'), findsOneWidget);
+  });
+
+  testWidgets(
+    'notifica, deshabilita la acción y muestra el progreso mientras actualiza',
+    (tester) async {
+      final order = testOrder('order-1', 'Juan Pérez');
+      final otherOrder = testOrder('order-2', 'María Torres');
+      final repository = PendingWidgetUpdateRepository(order);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            driverOrdersProvider.overrideWith(
+              () => SuccessOrdersNotifier(<OrderEntity>[order, otherOrder]),
+            ),
+            updateOrderStatusProvider.overrideWithValue(
+              UpdateOrderStatus(repository),
+            ),
+          ],
+          child: const MaterialApp(home: DriverOrdersPage()),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(
+        find.widgetWithText(ElevatedButton, 'Iniciar Entrega').first,
+      );
+      await tester.pump();
+
+      final actionButtons = tester
+          .widgetList<ElevatedButton>(find.byType(ElevatedButton))
+          .toList();
+      expect(actionButtons[0].onPressed, isNull);
+      expect(actionButtons[1].onPressed, isNotNull);
+      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+      expect(find.text('Juan Pérez'), findsOneWidget);
+      expect(find.text('María Torres'), findsOneWidget);
+
+      repository.updateCompleters[order.id]!.complete(
+        Success<OrderEntity>(
+          OrderEntity(
+            id: order.id,
+            customerName: order.customerName,
+            deliveryAddress: order.deliveryAddress,
+            totalAmount: order.totalAmount,
+            status: OrderStatus.inTransit,
+            driverId: order.driverId,
+            createdAt: order.createdAt,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final enabledButton = tester.widget<ElevatedButton>(
+        find.widgetWithText(ElevatedButton, 'Confirmar Entrega'),
+      );
+      expect(enabledButton.onPressed, isNotNull);
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+      expect(find.text('Estado: En camino'), findsOneWidget);
+    },
+  );
+
+  testWidgets('muestra un error HTTP y conserva el pedido visible', (
+    tester,
+  ) async {
+    final order = testOrder('order-1', 'Juan Pérez');
+    final repository = PendingWidgetUpdateRepository(order);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          driverOrdersProvider.overrideWith(
+            () => SuccessOrdersNotifier(<OrderEntity>[order]),
+          ),
+          updateOrderStatusProvider.overrideWithValue(
+            UpdateOrderStatus(repository),
+          ),
+        ],
+        child: const MaterialApp(home: DriverOrdersPage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Iniciar Entrega'));
+    await tester.pump();
+    repository.updateCompleters[order.id]!.complete(
+      const Failure<OrderEntity>(
+        ApiFailure(
+          message: 'El pedido no pudo actualizarse',
+          statusCode: 500,
+          code: 'orders.update_failed',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('El pedido no pudo actualizarse'), findsOneWidget);
+    expect(find.text('Juan Pérez'), findsOneWidget);
+    expect(
+      tester
+          .widget<ElevatedButton>(
+            find.widgetWithText(ElevatedButton, 'Iniciar Entrega'),
+          )
+          .onPressed,
+      isNotNull,
+    );
   });
 }

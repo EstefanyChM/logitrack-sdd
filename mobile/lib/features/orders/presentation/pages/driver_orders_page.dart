@@ -13,7 +13,7 @@ class DriverOrdersPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ordersState = ref.watch(driverOrdersProvider);
-    final notifier = ref.watch(driverOrdersProvider.notifier);
+    final updateState = ref.watch(driverOrderUpdatesProvider);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Pedidos')),
@@ -33,9 +33,8 @@ class DriverOrdersPage extends ConsumerWidget {
         data: (orders) {
           return Column(
             children: <Widget>[
-              if (notifier.isUpdating)
-                const LinearProgressIndicator(),
-              if (notifier.updateFailure case final failure?)
+              if (updateState.isUpdating) const LinearProgressIndicator(),
+              if (updateState.updateFailure case final failure?)
                 Padding(
                   padding: const EdgeInsets.all(12),
                   child: Text(failure.message, textAlign: TextAlign.center),
@@ -50,8 +49,7 @@ class DriverOrdersPage extends ConsumerWidget {
                           final order = orders[index];
                           return OrderCard(
                             order: order,
-                            isUpdating:
-                                notifier.isUpdatingOrder(order.id),
+                            isUpdating: updateState.isUpdatingOrder(order.id),
                             onStartDelivery: () {
                               ref
                                   .read(driverOrdersProvider.notifier)
