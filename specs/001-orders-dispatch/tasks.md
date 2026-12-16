@@ -209,8 +209,8 @@ Status: approved
 - [x] [MOBILE] Crear prueba inmediata de providers con `ProviderContainer` y overrides.
 - [x] [MOBILE] Crear `AsyncNotifierProvider` para listar únicamente pedidos del conductor.
 - [x] [MOBILE] Crear prueba inmediata de carga, vacío, éxito y error del provider.
-- [ ] [MOBILE] Crear `DriverOrdersPage` y `OrderCard` sin lógica de transición de negocio.
-- [ ] [MOBILE] Crear prueba RN-04 inmediata de que Flutter no calcula transiciones válidas.
+- [x] [MOBILE] Crear `DriverOrdersPage` y `OrderCard` sin lógica de transición de negocio.
+- [x] [MOBILE] Crear prueba RN-04 inmediata de que Flutter no calcula transiciones válidas.
 - [ ] [MOBILE] Mostrar acción según el estado recibido: `Assigned` inicia, `InTransit` confirma.
 - [ ] [MOBILE] Crear prueba inmediata de acciones visibles para `Assigned`, `InTransit`, `Pending` y `Delivered`.
 - [ ] [MOBILE] Implementar `PATCH` de estado y recarga tras `409`.

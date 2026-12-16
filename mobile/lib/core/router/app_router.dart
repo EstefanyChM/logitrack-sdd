@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../config/app_config.dart';
 import '../config/development_auth.dart';
 import '../storage/token_storage.dart';
+import '../../features/orders/presentation/pages/driver_orders_page.dart';
 
 class SessionState {
   const SessionState({
@@ -94,10 +95,7 @@ GoRouter createAppRouter(SessionState session) {
       GoRoute(
         path: '/orders',
         builder: (context, state) {
-          return const ColoredBox(
-            color: Color(0xFFFFFFFF),
-            child: Center(child: Text('Pedidos')),
-          );
+          return const DriverOrdersPage();
         },
       ),
     ],
@@ -134,10 +132,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/orders',
         builder: (context, state) {
-          return const ColoredBox(
-            color: Color(0xFFFFFFFF),
-            child: Center(child: Text('Pedidos')),
-          );
+          return const DriverOrdersPage();
         },
       ),
     ],

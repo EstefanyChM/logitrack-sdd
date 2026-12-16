@@ -1,9 +1,12 @@
-import 'package:flutter/widgets.dart';
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:logitrack_mobile/core/config/app_config.dart';
 import 'package:logitrack_mobile/core/router/app_router.dart';
 import 'package:logitrack_mobile/core/storage/token_storage.dart';
+import 'package:logitrack_mobile/features/orders/domain/entities/order.dart';
+import 'package:logitrack_mobile/features/orders/presentation/providers/driver_orders_provider.dart';
 
 class RouterMemoryTokenStorage implements TokenStorage {
   String? token;
@@ -28,6 +31,13 @@ AppConfig testRouterAppConfig() {
     devJwt: '',
     isDevelopment: false,
   );
+}
+
+class SuccessDriverOrdersNotifier extends DriverOrdersNotifier {
+  @override
+  Future<List<OrderEntity>> build() async {
+    return <OrderEntity>[];
+  }
 }
 
 void main() {
@@ -115,7 +125,7 @@ void main() {
       await tester.pumpWidget(
         UncontrolledProviderScope(
           container: container,
-          child: WidgetsApp.router(
+          child: MaterialApp.router(
             routerConfig: router,
             color: const Color(0xFF000000),
           ),
