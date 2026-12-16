@@ -11,9 +11,13 @@ class AppConfig {
         isDevelopment = isDevelopment ?? kDebugMode;
 
   factory AppConfig.fromEnvironment() {
+    final developmentJwt = kDebugMode
+        ? const String.fromEnvironment('DEV_JWT')
+        : '';
+
     return AppConfig(
       baseUrl: const String.fromEnvironment('API_BASE_URL'),
-      devJwt: const String.fromEnvironment('DEV_JWT'),
+      devJwt: developmentJwt,
       isDevelopment: kDebugMode,
     );
   }

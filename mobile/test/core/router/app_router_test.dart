@@ -131,8 +131,6 @@ void main() {
 
       await container.read(sessionProvider.notifier).setToken('token');
       await tester.pumpAndSettle();
-      router.go('/orders');
-      await tester.pumpAndSettle();
       expect(find.text('Pedidos'), findsOneWidget);
       expect(container.read(appRouterProvider), same(router));
 

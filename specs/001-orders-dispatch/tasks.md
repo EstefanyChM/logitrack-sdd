@@ -203,8 +203,8 @@ Status: approved
 - [x] [MOBILE] Crear prueba inmediata de mapeo `Model ↔ Entity`.
 - [x] [MOBILE] Crear el datasource de pedidos usando el único `Dio` de core.
 - [x] [MOBILE] Crear prueba inmediata del datasource y de errores `ProblemDetails`.
-- [x] [MOBILE] Configurar `AppConfig` para recibir el token de desarrollo mediante `--dart-define=DEV_JWT=...` y entregarlo a `TokenStorage` solo en desarrollo.
-- [x] [MOBILE] Crear prueba inmediata de que `DEV_JWT` no habilita autenticación en build productivo.
+- [ ] [MOBILE] Configurar `AppConfig` para recibir el token de desarrollo mediante `--dart-define=DEV_JWT=...` y entregarlo a `TokenStorage` solo en desarrollo.
+- [ ] [MOBILE] Crear prueba inmediata de que `DEV_JWT` no habilita autenticación en build productivo.
 - [ ] [MOBILE] Crear `OrdersRepositoryImpl` y providers de datasource, repositorio y casos de uso.
 - [ ] [MOBILE] Crear prueba inmediata de providers con `ProviderContainer` y overrides.
 - [ ] [MOBILE] Crear `AsyncNotifierProvider` para listar únicamente pedidos del conductor.
