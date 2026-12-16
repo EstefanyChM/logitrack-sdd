@@ -2,6 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../config/app_config.dart';
+import '../config/development_auth.dart';
 import '../storage/token_storage.dart';
 
 class SessionState {
@@ -22,6 +24,8 @@ class SessionNotifier extends AsyncNotifier<SessionState> {
   @override
   Future<SessionState> build() async {
     final tokenStorage = ref.read(tokenStorageProvider);
+    final appConfig = ref.read(appConfigProvider);
+    await initializeDevelopmentAuth(appConfig, tokenStorage);
     final token = await tokenStorage.readToken();
     return SessionState(
       isLoading: false,

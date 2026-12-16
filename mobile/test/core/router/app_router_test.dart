@@ -1,5 +1,7 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:logitrack_mobile/core/config/app_config.dart';
 import 'package:logitrack_mobile/core/router/app_router.dart';
 import 'package:logitrack_mobile/core/storage/token_storage.dart';
 
@@ -18,6 +20,14 @@ class RouterMemoryTokenStorage implements TokenStorage {
   Future<void> deleteToken() async {
     token = null;
   }
+}
+
+AppConfig testRouterAppConfig() {
+  return AppConfig(
+    baseUrl: 'http://localhost:5239',
+    devJwt: '',
+    isDevelopment: false,
+  );
 }
 
 void main() {
@@ -70,6 +80,7 @@ void main() {
       final storage = RouterMemoryTokenStorage();
       final container = ProviderContainer(
         overrides: [
+          appConfigProvider.overrideWithValue(testRouterAppConfig()),
           tokenStorageProvider.overrideWithValue(storage),
         ],
       );
@@ -87,10 +98,55 @@ void main() {
       expect(container.read(appRouterProvider), same(router));
     });
 
+    testWidgets('navegación real responde a token añadido y eliminado',
+        (tester) async {
+      final storage = RouterMemoryTokenStorage();
+      final container = ProviderContainer(
+        overrides: [
+          appConfigProvider.overrideWithValue(testRouterAppConfig()),
+          tokenStorageProvider.overrideWithValue(storage),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await container.read(sessionProvider.future);
+      final router = container.read(appRouterProvider);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: WidgetsApp.router(
+            routerConfig: router,
+            color: const Color(0xFF000000),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Acceso requerido'), findsOneWidget);
+
+      router.go('/orders');
+      await tester.pumpAndSettle();
+      expect(find.text('Acceso requerido'), findsOneWidget);
+
+      await container.read(sessionProvider.notifier).setToken('token');
+      await tester.pumpAndSettle();
+      router.go('/orders');
+      await tester.pumpAndSettle();
+      expect(find.text('Pedidos'), findsOneWidget);
+      expect(container.read(appRouterProvider), same(router));
+
+      await container.read(sessionProvider.notifier).clearToken();
+      await tester.pumpAndSettle();
+      expect(find.text('Acceso requerido'), findsOneWidget);
+      expect(container.read(appRouterProvider), same(router));
+    });
+
     test('la sesión pasa de ausente a presente y viceversa', () async {
       final storage = RouterMemoryTokenStorage();
       final container = ProviderContainer(
         overrides: [
+          appConfigProvider.overrideWithValue(testRouterAppConfig()),
           tokenStorageProvider.overrideWithValue(storage),
         ],
       );

@@ -1,15 +1,26 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class AppConfig {
-  AppConfig({required String baseUrl}) : baseUrl = _validateBaseUrl(baseUrl);
+  AppConfig({
+    required String baseUrl,
+    String devJwt = '',
+    bool? isDevelopment,
+  })  : baseUrl = _validateBaseUrl(baseUrl),
+        devJwt = devJwt.trim(),
+        isDevelopment = isDevelopment ?? kDebugMode;
 
   factory AppConfig.fromEnvironment() {
     return AppConfig(
       baseUrl: const String.fromEnvironment('API_BASE_URL'),
+      devJwt: const String.fromEnvironment('DEV_JWT'),
+      isDevelopment: kDebugMode,
     );
   }
 
   final String baseUrl;
+  final String devJwt;
+  final bool isDevelopment;
 
   static String _validateBaseUrl(String value) {
     if (value.trim().isEmpty) {
