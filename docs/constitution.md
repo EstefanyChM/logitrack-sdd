@@ -171,7 +171,7 @@ src/app/
 - ESLint con regla `no-console`, `strict` y `noImplicitAny` activos.
 - Las pruebas no dependen de sleeps ni de tiempo real.
 
-## 4. Mobile (Flutter 3.24+)
+## 4. Mobile (Flutter 3.50.x)
 
 ### 4.1 Estructura Feature-First
 
