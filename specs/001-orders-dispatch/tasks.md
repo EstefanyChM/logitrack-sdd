@@ -191,7 +191,7 @@ Status: approved
 
 ## Fase 8: Flutter Feature Orders
 
-- [ ] [MOBILE] Crear el proyecto Flutter 3.50.x con Riverpod y estructura Feature-First.
+- [x] [MOBILE] Crear el proyecto Flutter 3.50.x con Riverpod y estructura Feature-First.
 - [ ] [MOBILE] Configurar `flutter_lints` con `strict-casts`.
 - [ ] [MOBILE] Crear `AppConfig` y `dio_provider.dart` con la base URL mediante `--dart-define`.
 - [ ] [MOBILE] Crear `auth_interceptor.dart`, `error_interceptor.dart` y `ApiFailure`.
