@@ -207,8 +207,8 @@ Status: approved
 - [x] [MOBILE] Crear prueba inmediata de que `DEV_JWT` no habilita autenticación en build productivo.
 - [x] [MOBILE] Crear `OrdersRepositoryImpl` y providers de datasource, repositorio y casos de uso.
 - [x] [MOBILE] Crear prueba inmediata de providers con `ProviderContainer` y overrides.
-- [ ] [MOBILE] Crear `AsyncNotifierProvider` para listar únicamente pedidos del conductor.
-- [ ] [MOBILE] Crear prueba inmediata de carga, vacío, éxito y error del provider.
+- [x] [MOBILE] Crear `AsyncNotifierProvider` para listar únicamente pedidos del conductor.
+- [x] [MOBILE] Crear prueba inmediata de carga, vacío, éxito y error del provider.
 - [ ] [MOBILE] Crear `DriverOrdersPage` y `OrderCard` sin lógica de transición de negocio.
 - [ ] [MOBILE] Crear prueba RN-04 inmediata de que Flutter no calcula transiciones válidas.
 - [ ] [MOBILE] Mostrar acción según el estado recibido: `Assigned` inicia, `InTransit` confirma.

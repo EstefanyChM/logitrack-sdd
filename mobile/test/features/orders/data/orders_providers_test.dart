@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:logitrack_mobile/core/error/api_failure.dart';
 import 'package:logitrack_mobile/core/error/result.dart';
 import 'package:logitrack_mobile/features/orders/data/datasources/orders_datasource.dart';
 import 'package:logitrack_mobile/features/orders/data/models/order_model.dart';
@@ -16,23 +17,15 @@ class FakeOrdersDatasource extends OrdersDatasource {
 
   bool getCalled = false;
   bool updateCalled = false;
+  Result<List<OrderModel>> getResult = const Success<List<OrderModel>>(
+    <OrderModel>[],
+  );
+  Result<OrderModel>? updateResult;
 
   @override
   Future<Result<List<OrderModel>>> getDriverOrders() async {
     getCalled = true;
-    return Success<List<OrderModel>>(
-      <OrderModel>[
-        OrderModel.fromJson(<String, dynamic>{
-          'id': 'order-id',
-          'customerName': 'Cliente',
-          'deliveryAddress': 'Dirección',
-          'totalAmount': 10,
-          'status': 'Assigned',
-          'driverId': 'driver-id',
-          'createdAt': '2026-11-28T18:00:00Z',
-        }),
-      ],
-    );
+    return getResult;
   }
 
   @override
@@ -41,17 +34,18 @@ class FakeOrdersDatasource extends OrdersDatasource {
     OrderStatus newStatus,
   ) async {
     updateCalled = true;
-    return Success<OrderModel>(
-      OrderModel.fromJson(<String, dynamic>{
-        'id': orderId,
-        'customerName': 'Cliente',
-        'deliveryAddress': 'Dirección',
-        'totalAmount': 10,
-        'status': 'InTransit',
-        'driverId': 'driver-id',
-        'createdAt': '2026-11-28T18:00:00Z',
-      }),
-    );
+    return updateResult ??
+        Success<OrderModel>(
+          OrderModel.fromJson(<String, dynamic>{
+            'id': orderId,
+            'customerName': 'Cliente',
+            'deliveryAddress': 'Dirección',
+            'totalAmount': 10,
+            'status': 'InTransit',
+            'driverId': 'driver-id',
+            'createdAt': '2026-11-28T18:00:00Z',
+          }),
+        );
   }
 }
 
@@ -182,6 +176,41 @@ void main() {
       final second = container.read(ordersRepositoryImplProvider);
 
       expect(first, same(second));
+    });
+
+    test('propaga Failure de getDriverOrders conservando el error', () async {
+      const error = ApiFailure(
+        message: 'No fue posible cargar pedidos',
+        statusCode: 500,
+        code: 'unexpected',
+      );
+      final datasource = FakeOrdersDatasource()
+        ..getResult = const Failure<List<OrderModel>>(error);
+      final repository = OrdersRepositoryImpl(datasource);
+
+      final result = await repository.getDriverOrders();
+
+      expect(result, isA<Failure<List<OrderEntity>>>());
+      expect((result as Failure<List<OrderEntity>>).error, same(error));
+    });
+
+    test('propaga Failure de updateOrderStatus conservando el error', () async {
+      const error = ApiFailure(
+        message: 'Pedido no encontrado',
+        statusCode: 404,
+        code: 'order.not_found',
+      );
+      final datasource = FakeOrdersDatasource()
+        ..updateResult = const Failure<OrderModel>(error);
+      final repository = OrdersRepositoryImpl(datasource);
+
+      final result = await repository.updateOrderStatus(
+        'missing-order',
+        OrderStatus.delivered,
+      );
+
+      expect(result, isA<Failure<OrderEntity>>());
+      expect((result as Failure<OrderEntity>).error, same(error));
     });
   });
 }
