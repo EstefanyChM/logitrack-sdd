@@ -8,7 +8,7 @@ Status: approved
 - `[DB]` modifica persistencia PostgreSQL/EF Core.
 - `[BACK]` modifica el backend .NET 10.
 - `[FRONT]` modifica Angular 22.3.x.
-- `[MOBILE]` modifica Flutter 3.24+.
+- `[MOBILE]` modifica Flutter 3.50.x.
 - Una regla de negocio aparece seguida inmediatamente de su prueba correspondiente.
 
 ## Fase 0: Proyectos y referencias
@@ -191,7 +191,7 @@ Status: approved
 
 ## Fase 8: Flutter Feature Orders
 
-- [ ] [MOBILE] Crear el proyecto Flutter 3.24+ con Riverpod y estructura Feature-First.
+- [ ] [MOBILE] Crear el proyecto Flutter 3.50.x con Riverpod y estructura Feature-First.
 - [ ] [MOBILE] Configurar `flutter_lints` con `strict-casts`.
 - [ ] [MOBILE] Crear `AppConfig` y `dio_provider.dart` con la base URL mediante `--dart-define`.
 - [ ] [MOBILE] Crear `auth_interceptor.dart`, `error_interceptor.dart` y `ApiFailure`.

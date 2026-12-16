@@ -124,7 +124,7 @@ La feature funcional será `features/orders/`.
 - `NotificationService` será el único presentador de alertas.
 - No habrá lógica de transición ni cálculo de permisos de negocio; solo se reflejarán estados recibidos.
 
-## 4. Flutter 3.24+
+## 4. Flutter 3.50.x
 
 ### 4.1 Estructura exacta
 
