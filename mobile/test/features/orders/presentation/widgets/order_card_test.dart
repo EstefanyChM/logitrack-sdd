@@ -125,4 +125,24 @@ void main() {
     expect(find.text('Iniciar Entrega'), findsNothing);
     expect(find.text('Confirmar Entrega'), findsNothing);
   });
+
+  testWidgets('bloquea la acción cuando el pedido está actualizándose', (tester) async {
+    var callbackCount = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: OrderCard(
+            order: orderWithStatus(OrderStatus.assigned),
+            isUpdating: true,
+            onStartDelivery: () => callbackCount++,
+          ),
+        ),
+      ),
+    );
+
+    final button = tester.widget<ElevatedButton>(find.widgetWithText(ElevatedButton, 'Iniciar Entrega'));
+    expect(button.onPressed, isNull);
+    await tester.tap(find.text('Iniciar Entrega'));
+    expect(callbackCount, 0);
+  });
 }

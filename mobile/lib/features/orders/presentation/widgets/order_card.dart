@@ -8,12 +8,14 @@ class OrderCard extends StatelessWidget {
     required this.order,
     this.onStartDelivery,
     this.onConfirmDelivery,
+    this.isUpdating = false,
     super.key,
   });
 
   final OrderEntity order;
   final VoidCallback? onStartDelivery;
   final VoidCallback? onConfirmDelivery;
+  final bool isUpdating;
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +43,7 @@ class OrderCard extends StatelessWidget {
               Align(
                 alignment: Alignment.centerRight,
                 child: ElevatedButton(
-                  onPressed: actionCallback,
+                  onPressed: isUpdating ? null : actionCallback,
                   child: Text(actionLabel),
                 ),
               ),

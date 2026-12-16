@@ -213,8 +213,8 @@ Status: approved
 - [x] [MOBILE] Crear prueba RN-04 inmediata de que Flutter no calcula transiciones válidas.
 - [x] [MOBILE] Mostrar acción según el estado recibido: `Assigned` inicia, `InTransit` confirma.
 - [x] [MOBILE] Crear prueba inmediata de acciones visibles para `Assigned`, `InTransit`, `Pending` y `Delivered`.
-- [ ] [MOBILE] Implementar `PATCH` de estado y recarga tras `409`.
-- [ ] [MOBILE] Crear prueba inmediata de avance exitoso y recarga tras conflicto.
+- [x] [MOBILE] Implementar `PATCH` de estado y recarga tras `409`.
+- [x] [MOBILE] Crear prueba inmediata de avance exitoso y recarga tras conflicto.
 
 ## Fase 9: Cierre y trazabilidad
 
