@@ -194,9 +194,9 @@ Status: approved
 - [x] [MOBILE] Crear el proyecto Flutter 3.50.x con Riverpod y estructura Feature-First.
 - [x] [MOBILE] Configurar `flutter_lints` con `strict-casts`.
 - [x] [MOBILE] Crear `AppConfig` y `dio_provider.dart` con la base URL mediante `--dart-define`.
-- [ ] [MOBILE] Crear `auth_interceptor.dart`, `error_interceptor.dart` y `ApiFailure`.
-- [ ] [MOBILE] Crear `TokenStorage` con `flutter_secure_storage`.
-- [ ] [MOBILE] Crear el tipo sellado `Result<T>` y `go_router` con redirect observado por Riverpod.
+- [x] [MOBILE] Crear `auth_interceptor.dart`, `error_interceptor.dart` y `ApiFailure`.
+- [x] [MOBILE] Crear `TokenStorage` con `flutter_secure_storage`.
+- [x] [MOBILE] Crear el tipo sellado `Result<T>` y `go_router` con redirect observado por Riverpod.
 - [ ] [MOBILE] Crear `features/orders/{data,domain,presentation}` según la estructura exacta.
 - [ ] [MOBILE] Crear entidades de dominio inmutables y repositorios abstractos.
 - [ ] [MOBILE] Crear casos de uso `GetDriverOrders` y `UpdateOrderStatus`.
