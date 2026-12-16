@@ -173,7 +173,7 @@ Convenciones: `/api/v1`, JSON `camelCase`, IDs GUID, fechas ISO 8601 UTC, enums 
 - Selector de conductor (Dumb) en cada fila `Pending`/`Assigned`, alimentado por `GET /api/v1/drivers?active=true`.
 - Los mensajes de éxito/error los presenta `NotificationService`; el cliente no decide transiciones.
 
-### 6.2 Mobile (Flutter 3.24+)
+### 6.2 Mobile (Flutter 3.50.x)
 
 - `DriverOrdersPage` conectada a un `AsyncNotifierProvider` de Riverpod que lista únicamente los pedidos del conductor (`GET /api/v1/orders`, el backend filtra por token).
 - Tarjeta de pedido con botón dinámico según el estado:
