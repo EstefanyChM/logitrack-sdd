@@ -219,7 +219,7 @@ Status: approved
 ## Fase 9: Cierre y trazabilidad
 
 - [x] [DB] Revisar la migración por una persona antes de aplicarla localmente.
-- [ ] [DB] Ejecutar la migración local y verificar tablas, restricciones e índices.
+- [x] [DB] Ejecutar la migración local y verificar tablas, restricciones e índices.
 - [ ] [BACK] Ejecutar pruebas de arquitectura, entidad, servicio e integración.
 - [ ] [FRONT] Ejecutar lint, build y pruebas de Angular.
 - [ ] [MOBILE] Ejecutar análisis, build y pruebas de Flutter.
