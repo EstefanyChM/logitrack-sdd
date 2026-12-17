@@ -222,7 +222,7 @@ Status: approved
 - [x] [DB] Ejecutar la migración local y verificar tablas, restricciones e índices.
 - [x] [BACK] Ejecutar pruebas de arquitectura, entidad, servicio e integración.
 - [x] [FRONT] Ejecutar lint, build y pruebas de Angular.
-- [ ] [MOBILE] Ejecutar análisis, build y pruebas de Flutter.
+- [x] [MOBILE] Ejecutar análisis, build y pruebas de Flutter.
 - [ ] [DB][BACK][FRONT][MOBILE] Verificar trazabilidad de RN-01 a RN-07 con al menos una prueba por regla.
 - [ ] [DB][BACK][FRONT][MOBILE] Ejecutar verificación extremo a extremo: tokens de desarrollo, CORS, creación, listado, asignación activa/inactiva, avance válido, conflicto y pedido ajeno.
 - [ ] [BACK] Verificar manualmente en la Fase 9 que `dotnet user-jwts` con claim `role` autoriza las policies correspondientes.
