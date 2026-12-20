@@ -1,0 +1,51 @@
+:host {
+  display: block;
+}
+
+.orders-page {
+  padding: 1rem;
+}
+
+.notifications {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.notification {
+  align-items: center;
+  border: 1px solid currentColor;
+  border-radius: 0.25rem;
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  padding: 0.75rem;
+}
+
+.notification-success {
+  background: #ecfdf3;
+  color: #067647;
+}
+
+.notification-error {
+  background: #fef3f2;
+  color: #b42318;
+}
+
+.notification-info {
+  background: #eff8ff;
+  color: #175cd3;
+}
+
+.orders-page > app-order-status-filter {
+  display: block;
+  margin: 1rem 0;
+}
+
+.state-message {
+  margin: 1rem 0;
+}
+
+.error-message {
+  color: #b42318;
+}

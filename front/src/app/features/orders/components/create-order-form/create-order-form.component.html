@@ -1,0 +1,123 @@
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <label for="customer-name">Cliente</label>
+  <input
+    id="customer-name"
+    type="text"
+    formControlName="customerName"
+    maxlength="120"
+    [attr.aria-invalid]="
+      form.controls.customerName.invalid && form.controls.customerName.touched ||
+      customerNameServerErrors().length > 0
+        ? 'true'
+        : null
+    "
+    [attr.aria-describedby]="
+      form.controls.customerName.invalid && form.controls.customerName.touched ||
+      customerNameServerErrors().length > 0
+        ? 'customer-name-error'
+        : null
+    "
+    (input)="serverErrorCleared.emit('customerName')"
+  />
+  @if (
+    (form.controls.customerName.touched && form.controls.customerName.invalid) ||
+    customerNameServerErrors().length > 0
+  ) {
+    <small id="customer-name-error" class="field-error">
+      @if (form.controls.customerName.touched && form.controls.customerName.invalid) {
+        @if (form.controls.customerName.hasError('required')) {
+          El nombre del cliente es obligatorio.
+        } @else {
+          El nombre no puede superar los 120 caracteres.
+        }
+      }
+      @for (message of customerNameServerErrors(); track $index) {
+        <span>{{ message }}</span>
+      }
+    </small>
+  }
+
+  <label for="delivery-address">Dirección de entrega</label>
+  <input
+    id="delivery-address"
+    type="text"
+    formControlName="deliveryAddress"
+    maxlength="250"
+    [attr.aria-invalid]="
+      form.controls.deliveryAddress.invalid && form.controls.deliveryAddress.touched ||
+      deliveryAddressServerErrors().length > 0
+        ? 'true'
+        : null
+    "
+    [attr.aria-describedby]="
+      form.controls.deliveryAddress.invalid && form.controls.deliveryAddress.touched ||
+      deliveryAddressServerErrors().length > 0
+        ? 'delivery-address-error'
+        : null
+    "
+    (input)="serverErrorCleared.emit('deliveryAddress')"
+  />
+  @if (
+    (form.controls.deliveryAddress.touched && form.controls.deliveryAddress.invalid) ||
+    deliveryAddressServerErrors().length > 0
+  ) {
+    <small id="delivery-address-error" class="field-error">
+      @if (form.controls.deliveryAddress.touched && form.controls.deliveryAddress.invalid) {
+        @if (form.controls.deliveryAddress.hasError('required')) {
+          La dirección de entrega es obligatoria.
+        } @else {
+          La dirección no puede superar los 250 caracteres.
+        }
+      }
+      @for (message of deliveryAddressServerErrors(); track $index) {
+        <span>{{ message }}</span>
+      }
+    </small>
+  }
+
+  <label for="total-amount">Monto</label>
+  <input
+    id="total-amount"
+    type="number"
+    formControlName="totalAmount"
+    step="0.01"
+    [min]="minTotalAmount"
+    [max]="maxTotalAmount"
+    [attr.aria-invalid]="
+      form.controls.totalAmount.invalid && form.controls.totalAmount.touched ||
+      totalAmountServerErrors().length > 0
+        ? 'true'
+        : null
+    "
+    [attr.aria-describedby]="
+      form.controls.totalAmount.invalid && form.controls.totalAmount.touched ||
+      totalAmountServerErrors().length > 0
+        ? 'total-amount-error'
+        : null
+    "
+    (input)="serverErrorCleared.emit('totalAmount')"
+  />
+  @if (
+    (form.controls.totalAmount.touched && form.controls.totalAmount.invalid) ||
+    totalAmountServerErrors().length > 0
+  ) {
+    <small id="total-amount-error" class="field-error">
+      @if (form.controls.totalAmount.touched && form.controls.totalAmount.invalid) {
+        @if (form.controls.totalAmount.hasError('required')) {
+          El monto es obligatorio.
+        } @else if (form.controls.totalAmount.hasError('min')) {
+          El monto debe ser mayor que cero.
+        } @else if (form.controls.totalAmount.hasError('max')) {
+          El monto no puede superar 9 999 999.99.
+        } @else {
+          El monto admite como máximo dos decimales.
+        }
+      }
+      @for (message of totalAmountServerErrors(); track $index) {
+        <span>{{ message }}</span>
+      }
+    </small>
+  }
+
+  <button type="submit">Crear pedido</button>
+</form>

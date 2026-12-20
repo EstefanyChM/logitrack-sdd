@@ -1,0 +1,10 @@
+<label for="order-status">Estado del pedido</label>
+<select
+  id="order-status"
+  (change)="onSelectionChange($event)"
+>
+  <option value="" [selected]="selectedStatus() === null">Todos</option>
+  @for (status of availableStatuses; track status) {
+    <option [value]="status" [selected]="selectedStatus() === status">{{ status }}</option>
+  }
+</select>
