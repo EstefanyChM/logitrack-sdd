@@ -2,7 +2,7 @@
 id: "001-orders-dispatch"
 status: approved
 owner: "Estefany"
-updated: "2026-12-15"
+updated: "2026-12-20"
 ---
 
 # Feature 001: Gestión de Pedidos y Asignación de Rutas
@@ -245,12 +245,12 @@ Cada una trae una **propuesta por defecto**. Confirma o cambia y marca la casill
 
 ## 10. Criterios de Aceptación (Definición de Hecho)
 
-- [ ] Entidades `Order` y `Driver` creadas en PostgreSQL mediante migración explícita de EF Core, con token de concurrencia (`xmin`).
-- [ ] `Order` y `Driver` son entidades ricas; cada regla RN-01 a RN-03 y RN-05 tiene pruebas sin base de datos.
-- [ ] Controlador, servicio de negocio y repositorio en .NET 10 con `Result<T>`, middleware de `ProblemDetails` y los `code` de la sección 5.
-- [ ] Autorización por rol y por recurso (sección 2) con pruebas de integración de los cinco endpoints.
-- [ ] Feature `orders` en Angular con Standalone Components, servicio genérico e interceptors/guards funcionales, sin lógica de transición.
-- [ ] Feature `orders` en Flutter con arquitectura Feature-First y `flutter_riverpod`, sin lógica de transición.
-- [ ] Cada RN tiene al menos una prueba automática (trazabilidad).
+- [x] Entidades `Order` y `Driver` creadas en PostgreSQL mediante migración explícita de EF Core, con token de concurrencia (`xmin`).
+- [x] `Order` y `Driver` son entidades ricas; RN-01 a RN-03 tienen pruebas de dominio sin base de datos y RN-05 tiene pruebas de integración con PostgreSQL que verifican la concurrencia optimista mediante `xmin`.
+- [x] Controlador, servicio de negocio y repositorio en .NET 10 con `Result<T>`, middleware de `ProblemDetails` y los `code` de la sección 5.
+- [x] Autorización por rol y por recurso (sección 2) con pruebas de integración de los cinco endpoints.
+- [x] Feature `orders` en Angular con Standalone Components, servicio genérico e interceptors/guards funcionales, sin lógica de transición.
+- [x] Feature `orders` en Flutter con arquitectura Feature-First y `flutter_riverpod`, sin lógica de transición.
+- [x] Cada RN tiene al menos una prueba automática (trazabilidad).
 
 
