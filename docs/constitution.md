@@ -136,7 +136,6 @@ src/app/
     ├── models/                   # Tipos que reflejan el contrato JSON
     └── <feature>.routes.ts       # Rutas Standalone con carga diferida
 ```
-
 ### 3.2 Componentes y estado
 
 - **Standalone Components obligatorios**; prohibido `NgModule`.
@@ -146,7 +145,7 @@ src/app/
 - Inyección con `inject()` (no por constructor), sintaxis de control de flujo moderna (`@if`, `@for`) y formularios reactivos tipados.
 - Rutas con carga diferida (`loadChildren` / `loadComponent`) y guards funcionales.
 - TypeScript `strict`; NO DEBE haber `any` (se usa `unknown` y se estrecha). Los modelos usan `id: string` (GUID).
-- Estilos con la librería de UI elegida en el plan, aplicada solo en `shared/ui` y en los componentes de cada feature. Los textos de UI van centralizados (preparados para i18n).
+- Estilos con **Angular Material** y **Tailwind CSS**, aplicados solo en `shared/ui` y en los componentes de cada feature; no se agregan otras librerías de UI/CSS sin actualizar este documento. Los detalles visuales concretos (colores, espaciados, tipografía) se toman de la referencia de diseño/Figma de cada feature, no de este documento. Los textos de UI van centralizados (preparados para i18n).
 
 ### 3.3 Servicios genéricos
 
